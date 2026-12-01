@@ -23,12 +23,14 @@ export function playerAttack(G) {
   const id = heldId(G);
   const item = id ? ITEMS[id] : {};
   if (item.ranged) {
-    if (!p.inv.remove('arrow', 1)) {
+    // ember arrows first: they set the target alight, and the Gloam burn twice as hard
+    const ammo = p.inv.count('fire_arrow') > 0 ? 'fire_arrow' : 'arrow';
+    if (!p.inv.remove(ammo, 1)) {
       floatText(G.fx, p.x, p.y - 30, 'No arrows', '#ffb0a0');
       p.cooldown = 0.3;
       return;
     }
-    G.projectiles.push({ x: p.x, y: p.y - 6, vx: Math.cos(p.angle) * 520, vy: Math.sin(p.angle) * 520, life: 0.9, dmg: item.dmg });
+    G.projectiles.push({ x: p.x, y: p.y - 6, vx: Math.cos(p.angle) * 520, vy: Math.sin(p.angle) * 520, life: 0.9, dmg: item.dmg, burn: ITEMS[ammo].burn || 0 });
     p.cooldown = 0.55;
     p.swingT = 0.2;
     play('bow');
@@ -185,6 +187,7 @@ export function updateProjectiles(G, dt) {
     for (const c of G.creatures) {
       if (c.dead || Math.hypot(c.x - a.x, c.y - a.y) > c.r + 4) continue;
       damageCreature(G, c, a.dmg, a.x - a.vx * 0.05, a.y - a.vy * 0.05);
+      if (a.burn) c.burning = 3;
       a.life = 0;
       break;
     }

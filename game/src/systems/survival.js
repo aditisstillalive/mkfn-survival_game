@@ -31,19 +31,15 @@ export function heldLight(G) {
   return def && def.light ? def : null;
 }
 
-export function insulation(G) {
-  const inv = G.player.inv;
-  let ins = 0;
-  for (const id of ['fur_cloak', 'ember_charm']) if (inv.count(id) > 0) ins += ITEMS[id].insulation;
-  return Math.min(0.7, ins);
+// Every wearable in the pack is worn: their insulation and armour add up, to a cap.
+function wornSum(G, key) {
+  let sum = 0;
+  for (const s of G.player.inv.slots) if (s && ITEMS[s.id].kind === 'wear') sum += ITEMS[s.id][key] || 0;
+  return sum;
 }
 
-export function armor(G) {
-  const inv = G.player.inv;
-  let a = 0;
-  for (const id of ['hide_armor', 'ember_charm']) if (inv.count(id) > 0) a += ITEMS[id].armor;
-  return Math.min(0.5, a);
-}
+export const insulation = (G) => Math.min(0.75, wornSum(G, 'insulation'));
+export const armor = (G) => Math.min(0.55, wornSum(G, 'armor'));
 
 export function updateVitals(G, dt) {
   const p = G.player;

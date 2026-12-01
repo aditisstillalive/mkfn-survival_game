@@ -14,11 +14,16 @@ export const STRUCTURES = {
   rain_barrel: { name: 'Rain Barrel',  cost: { wood: 5, clay: 2 }, hp: 120, solid: true, water: true },
   drying_rack: { name: 'Drying Rack',  cost: { wood: 4, fiber: 4 }, hp: 90, solid: false, cures: true },
   torch_post:  { name: 'Torch Post',   cost: { wood: 2, resin: 1 }, hp: 60, solid: false, light: 150, fuel: 160, maxFuel: 160, scares: true },
-  watchtower:  { name: 'Watchtower',   cost: { wood: 12, stone: 4 }, hp: 240, solid: true, reveal: 900 },
+  watchtower:  { name: 'Watchtower',   cost: { plank: 8, stone: 4, rope: 2 }, hp: 240, solid: true, reveal: 900 },
+  bonfire:     { name: 'Bonfire',      cost: { wood: 14, stone: 6 }, hp: 160, solid: false, light: 360, warm: 30, fuel: 120, maxFuel: 300, station: true, scares: true },
+  farm_plot:   { name: 'Farm Plot',    cost: { wood: 2, seeds: 3 }, hp: 60, solid: false, farm: true },
+  snare:       { name: 'Snare',        cost: { rope: 2, wood: 2 }, hp: 40, solid: false, trap: true },
+  ember_ward:  { name: 'Ember Ward',   cost: { gloam_shard: 3, stone: 6, resin: 2 }, hp: 200, solid: true, light: 180, scares: true },
   beacon:      { name: 'The Beacon',   cost: { stone: 20, iron: 6, gloam_shard: 8, resin: 6 }, hp: 999, solid: true, light: 420, goal: true },
 };
 
 export const BUILD_ORDER = [
   'campfire', 'wood_wall', 'stone_wall', 'spike_fence', 'wood_gate', 'torch_post', 'workbench',
-  'furnace', 'tent', 'chest', 'rain_barrel', 'drying_rack', 'watchtower', 'beacon',
+  'furnace', 'tent', 'chest', 'rain_barrel', 'drying_rack', 'farm_plot', 'snare', 'bonfire',
+  'ember_ward', 'watchtower', 'beacon',
 ];

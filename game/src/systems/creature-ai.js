@@ -47,6 +47,13 @@ export function updateCreatures(G, dt) {
     c.scared = Math.max(0, c.scared - dt);
     applyKnockback(G, c, dt, true);
 
+    // ember arrows leave them burning
+    if (c.burning > 0) {
+      c.burning -= dt;
+      c.hp -= (def.active === 'night' ? 14 : 7) * dt;
+      if (G.rng() < dt * 25) burst(G.fx, G.rng, c.x, c.y - c.r, '#ff8a2e', 1, 40, 0.5, 3, -60);
+      if (c.hp <= 0) damageCreature(G, c, 1, c.x, c.y);
+    }
     // night-born things burn away in daylight
     if (def.active === 'night' && dark < 0.3) {
       c.hp -= 25 * dt;

@@ -4,6 +4,7 @@
 
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -29,7 +30,9 @@ const server = http.createServer(async (req, res) => {
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await chromium.launch({ executablePath: process.env.MKFN_CHROME || undefined });
+const localChrome = join(homedir(), '.cache/ms-playwright/chromium-1223/chrome-linux64/chrome');
+const chrome = process.env.MKFN_CHROME || (existsSync(localChrome) ? localChrome : undefined);
+const browser = await chromium.launch({ executablePath: chrome });
 await mkdir(join(root, 'screenshots'), { recursive: true });
 for (const { name, query } of shots) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

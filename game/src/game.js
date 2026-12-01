@@ -16,6 +16,8 @@ import { updateSpawner } from './systems/spawner.js';
 import { updateProjectiles, updateDrops } from './systems/combat.js';
 import { createStats, checkObjectives, checkDeath } from './systems/progression.js';
 import { play, toggleMute } from './systems/audio.js';
+import { updateFishing } from './systems/fishing.js';
+import { onClockEvent } from './systems/gloamtide.js';
 import { createCamera, updateCamera } from './render/camera.js';
 import { drawScene } from './render/scene.js';
 import { drawHud, uiScale } from './ui/hud.js';
@@ -101,9 +103,11 @@ export function updateGame(G, input, dt) {
   updateStructures(G, dt);
   updateNodes(G.nodes, dt);
   updateSpawner(G, dt);
+  updateFishing(G, dt);
   for (const ev of advanceClock(G.clock, dt)) {
     G.log.push(CLOCK_LINES[ev]);
     if (ev === 'nightfall' || ev === 'dawn') play('bell');
+    onClockEvent(G, ev);
   }
   if (updateWeather(G.weather, dt, G.rng, G.clock.day) === 'thunder') play('thunder');
   G.objectiveTimer -= dt;

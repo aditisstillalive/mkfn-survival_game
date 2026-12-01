@@ -122,6 +122,50 @@ export function drawItemIcon(ctx, id, x, y, s) {
       ctx.beginPath(); ctx.arc(0, 3, 4, 0, 7); fill('#ffe27a');
       ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(0, -13); ctx.lineTo(6, -4); stroke('#c9a26a', 1.5);
       break;
+    case 'rope':
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 8, 0, 0, 7); stroke(c, 3.5);
+      ctx.beginPath(); ctx.ellipse(0, 0, 6, 4, 0, 0, 7); stroke('#a88a4a', 3);
+      ctx.beginPath(); ctx.moveTo(10, 3); ctx.lineTo(14, 11); stroke(c, 3);
+      break;
+    case 'plank':
+      for (const oy of [-6, 1, 8]) { ctx.fillStyle = oy === 1 ? '#a87442' : c; ctx.fillRect(-13, oy - 3, 26, 6); }
+      ctx.fillStyle = 'rgba(60,30,10,0.4)'; ctx.fillRect(-6, -8, 1.5, 18); ctx.fillRect(5, -8, 1.5, 18);
+      break;
+    case 'shell': case 'shell_guard':
+      ctx.beginPath(); ctx.moveTo(-12, 6); ctx.quadraticCurveTo(0, -18, 12, 6); ctx.closePath(); fill(c);
+      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(i * 5, -5 + Math.abs(i) * 2); stroke('rgba(120,40,20,0.6)', 1.5); }
+      if (id === 'shell_guard') { ctx.beginPath(); ctx.moveTo(-10, 8); ctx.lineTo(10, 8); stroke('#c8a86a', 3); }
+      break;
+    case 'seeds':
+      for (const [ox, oy] of [[-5, -3], [3, -6], [6, 3], [-2, 5], [-8, 4]]) { ctx.beginPath(); ctx.ellipse(ox, oy, 3, 2, ox, 0, 7); fill(c); }
+      break;
+    case 'raw_fish': case 'cooked_fish':
+      ctx.beginPath(); ctx.ellipse(-2, 0, 11, 6, 0, 0, 7); fill(c);
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(14, -6); ctx.lineTo(14, 6); ctx.closePath(); fill(c);
+      ctx.beginPath(); ctx.arc(-8, -1, 1.5, 0, 7); fill('#111');
+      if (id === 'cooked_fish') { ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(-1, 4); ctx.moveTo(1, -4); ctx.lineTo(4, 4); stroke('#5a2a14', 1.5); }
+      break;
+    case 'tea':
+      ctx.fillStyle = '#e8dcc8'; ctx.fillRect(-9, -4, 16, 14);
+      ctx.beginPath(); ctx.arc(9, 3, 4, -1.5, 1.5); stroke('#e8dcc8', 2.5);
+      ctx.fillStyle = c; ctx.fillRect(-7, -2, 12, 4);
+      ctx.beginPath(); ctx.moveTo(-3, -7); ctx.quadraticCurveTo(-6, -11, -2, -14); stroke('rgba(255,255,255,0.6)', 1.5);
+      break;
+    case 'fire_arrow':
+      ctx.beginPath(); ctx.moveTo(-11, 11); ctx.lineTo(10, -10); stroke('#d9c49a', 2);
+      ctx.beginPath(); ctx.arc(10, -10, 5, 0, 7); fill('#ff8a2e');
+      ctx.beginPath(); ctx.arc(10, -11, 2.5, 0, 7); fill('#ffe27a');
+      break;
+    case 'rod':
+      ctx.beginPath(); ctx.moveTo(-12, 12); ctx.quadraticCurveTo(0, -4, 12, -12); stroke(c, 2.5);
+      ctx.beginPath(); ctx.moveTo(12, -12); ctx.lineTo(12, 4); stroke('rgba(240,240,230,0.8)', 1);
+      ctx.beginPath(); ctx.arc(12, 6, 2.5, 0, 7); fill('#e0473b');
+      break;
+    case 'frost_mantle':
+      ctx.beginPath(); ctx.moveTo(-8, -11); ctx.lineTo(8, -11); ctx.lineTo(13, 11); ctx.lineTo(-13, 11); ctx.closePath(); fill(c);
+      ctx.beginPath(); ctx.moveTo(-8, -11); ctx.lineTo(8, -11); stroke('#ffffff', 3);
+      ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 6); ctx.moveTo(-4, 1); ctx.lineTo(4, 1); stroke('#7ab8e0', 1.5);
+      break;
     default:
       ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); fill(c);
   }

@@ -7,7 +7,7 @@ import { biomeAtTile } from './world/terrain.js';
 import { clearNodesAround } from './world/resources.js';
 import { addStructure, makeStructure } from './systems/building.js';
 import { spawnCreature } from './systems/creature-ai.js';
-import { playerAttack } from './systems/combat.js';
+import { playerAttack, dropItem } from './systems/combat.js';
 import { floatText } from './systems/effects.js';
 import { updateGame } from './game.js';
 import { preloadChunksAround } from './render/terrain-render.js';
@@ -15,6 +15,7 @@ import { preloadChunksAround } from './render/terrain-render.js';
 const LEGEND = {
   W: 'wood_wall', S: 'stone_wall', X: 'spike_fence', G: 'wood_gate', F: 'campfire', B: 'workbench',
   K: 'furnace', T: 'tent', C: 'chest', R: 'rain_barrel', D: 'drying_rack', L: 'torch_post', H: 'watchtower',
+  P: 'farm_plot', N: 'snare', E: 'ember_ward', O: 'bonfire',
 };
 
 const CAMP_COVER = [
@@ -23,8 +24,8 @@ const CAMP_COVER = [
   '.W..T...H..W.',
   'W...........X',
   'W..B..F..C..G',
-  'W....K......X',
-  '.W..R...D..W.',
+  'W.P..K......X',
+  '.W..R..PD..W.',
   '..WL.....LW..',
   '...WWSSSWW...',
 ];
@@ -80,6 +81,7 @@ function buildCamp(G, tx, ty, rows) {
   for (const s of G.structs) {
     G.stats.built[s.type] = (G.stats.built[s.type] || 0) + 1;
     if (s.fuel !== undefined && STRUCTURE_FUEL[s.type]) s.fuel = STRUCTURE_FUEL[s.type];
+    if (s.type === 'farm_plot') s.growth = s.tx % 2 ? 1 : 0.65;
   }
 }
 const STRUCTURE_FUEL = { campfire: 200, torch_post: 140 };
@@ -140,6 +142,11 @@ export function stageShot(G, name, input) {
     spawnCreature(G, 'gloam_brute', p.x + 400, p.y + 30).dir = Math.PI;
     G.log.push('Dusk. Feed the fire before the dark.', '+3 Wood', 'A Briar Wolf pack closes in', 'Fed the campfire with Resin (200s)');
     simulate(G, input, 0.4);
+    // an ember arrow already found one of the Gloam
+    const struck = G.creatures.find((c) => c.type === 'gloamling');
+    if (struck) { struck.burning = 3; struck.hp = 14; }
+    dropItem(G, 'raw_meat', 2, p.x + 70, p.y + 60);
+    dropItem(G, 'hide', 1, p.x + 90, p.y + 40);
     p.angle = 0.05;
     p.cooldown = 0;
     playerAttack(G);
@@ -155,13 +162,13 @@ export function stageShot(G, name, input) {
       [['flint', 11], ['hide', 9], ['bone', 7], ['feather', 8], ['iron_ore', 6], ['charcoal', 4], ['iron', 5], ['herb', 5], ['clay', 8], ['frost_lily', 1], ['gloam_shard', 3], ['raw_meat', 4], ['mushroom', 4], ['flask', 2], ['berries', 9], ['stone_pick', 1]]);
     markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench'], { tusk_boar: 1, gloamling: 4 });
     Object.assign(p, { x: (site.tx + 6.5) * TILE, y: (site.ty + 5.3) * TILE, hp: 88, hunger: 72, thirst: 55, warmth: 76, stamina: 90, sel: 0 });
-    spawnCreature(G, 'tusk_boar', p.x + 230, p.y + 120).dir = Math.PI;
-    spawnCreature(G, 'briar_wolf', p.x + 300, p.y - 20).dir = Math.PI;
-    spawnCreature(G, 'stag', p.x + 160, p.y + 220);
+    spawnCreature(G, 'tusk_boar', p.x + 120, p.y + 110).dir = Math.PI;
+    spawnCreature(G, 'briar_wolf', p.x + 160, p.y - 40).dir = Math.PI;
+    spawnCreature(G, 'marsh_crow', p.x + 60, p.y + 190);
     G.log.push('Built Workbench', 'Built Furnace', 'Crafted Iron Ingot', 'Crafted Flint Spear');
     simulate(G, input, 0.3);
     G.ui.panel = 'craft';
-    frame(G, p.x - 300, p.y - 40);
+    frame(G, p.x - 230, p.y - 40);
   } else if (name === 'night') {
     G.clock.t = 0.93; G.clock.day = 8; G.clock.nightsSurvived = 7;
     Object.assign(G.weather, { kind: 'storm', level: 1, timer: 999, boltIn: 999 });
@@ -177,7 +184,8 @@ export function stageShot(G, name, input) {
     spawnCreature(G, 'gloam_brute', cx + 250, cy + 10).dir = Math.PI;
     spawnCreature(G, 'gloam_brute', cx - 230, cy + 160);
     for (const s of G.structs) if (s.type === 'stone_wall' && s.x > cx + 150) s.hp = s.maxHp * 0.4;
-    G.log.push('Night falls. The Gloam stirs.', 'Stone Wall was destroyed!', 'Fed the campfire with Charcoal (210s)', 'A Gloam Brute hunts the fire');
+    G.gloamtide = true;
+    G.log.push('GLOAMTIDE. The dark runs deep tonight.', 'Stone Wall was destroyed!','Fed the campfire with Charcoal (210s)', 'A Gloam Brute hunts the fire');
     simulate(G, input, 1.2);
     G.weather.flash = 0.08;
     floatText(G.fx, p.x + 20, p.y - 40, 'The wall is cracking!', '#ffb0a0');
@@ -187,8 +195,9 @@ export function stageShot(G, name, input) {
     Object.assign(G.weather, { kind: 'fog', level: 1, timer: 999 });
     buildCamp(G, site.tx, site.ty, CAMP_COVER);
     fillPack(G, FULL_KIT, PACK);
-    markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'furnace', 'shards', 'brute'],
-      { briar_wolf: 11, tusk_boar: 4, hare: 6, stag: 3, gloamling: 57, gloam_brute: 3, ash_crawler: 5, fen_lurker: 2 }, ['mossback']);
+    markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'fish', 'furnace', 'shards', 'brute', 'tide'],
+      { briar_wolf: 11, tusk_boar: 4, hare: 6, stag: 3, marsh_crow: 7, shore_crab: 3, gloamling: 57, gloam_brute: 3, ash_crawler: 5, fen_lurker: 2, frost_stalker: 1 }, ['mossback']);
+    G.stats.tidesSurvived = 2;
     for (const b of ['strand', 'meadow', 'birchwood', 'pinewood', 'fen', 'stonecrown', 'ashwaste', 'shallows']) G.stats.biomesVisited[b] = true;
     Object.assign(p, { x: (site.tx + 15) * TILE, y: (site.ty + 4.5) * TILE, hp: 92, hunger: 80, thirst: 71, warmth: 66, stamina: 100 });
     spawnCreature(G, 'mossback', p.x + 170, p.y + 140).dir = Math.PI;

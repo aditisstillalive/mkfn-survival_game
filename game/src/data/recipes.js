@@ -16,9 +16,16 @@ export const RECIPES = [
   { out: 'spear', n: 1, tier: 'hand', cost: { wood: 4, flint: 2, fiber: 3 } },
   { out: 'bandage', n: 1, tier: 'hand', cost: { fiber: 4, herb: 1 } },
   { out: 'flask', n: 1, tier: 'hand', cost: { clay: 2 } },
+  { out: 'rope', n: 1, tier: 'hand', cost: { fiber: 3 } },
+  { out: 'seeds', n: 2, tier: 'hand', cost: { berries: 3 } },
+  { out: 'rod', n: 1, tier: 'hand', cost: { wood: 2, rope: 1 } },
   // workbench
-  { out: 'bow', n: 1, tier: 'workbench', cost: { wood: 6, fiber: 6, resin: 1 } },
+  { out: 'plank', n: 2, tier: 'workbench', cost: { wood: 2 } },
+  { out: 'bow', n: 1, tier: 'workbench', cost: { wood: 5, rope: 2, resin: 1 } },
   { out: 'arrow', n: 6, tier: 'workbench', cost: { wood: 2, flint: 1, feather: 2 } },
+  { out: 'fire_arrow', n: 4, tier: 'workbench', cost: { arrow: 4, resin: 1, charcoal: 1 } },
+  { out: 'frost_mantle', n: 1, tier: 'workbench', cost: { hide: 4, frost_lily: 2, rope: 2 } },
+  { out: 'shell_guard', n: 1, tier: 'workbench', cost: { shell: 6, rope: 2, hide: 2 } },
   { out: 'fur_cloak', n: 1, tier: 'workbench', cost: { hide: 5, fiber: 6, bone: 2 } },
   { out: 'hide_armor', n: 1, tier: 'workbench', cost: { hide: 6, bone: 4, fiber: 4 } },
   { out: 'salve', n: 1, tier: 'workbench', cost: { herb: 3, resin: 1, frost_lily: 1 } },
@@ -33,6 +40,8 @@ export const RECIPES = [
   // campfire cooking
   { out: 'cooked_meat', n: 1, tier: 'fire', cost: { raw_meat: 1 } },
   { out: 'stew', n: 1, tier: 'fire', cost: { cooked_meat: 1, mushroom: 2, flask: 1 } },
+  { out: 'cooked_fish', n: 1, tier: 'fire', cost: { raw_fish: 1 } },
+  { out: 'tea', n: 1, tier: 'fire', cost: { herb: 2, flask: 1 } },
   { out: 'charcoal', n: 1, tier: 'fire', cost: { wood: 2 } },
 ];
 

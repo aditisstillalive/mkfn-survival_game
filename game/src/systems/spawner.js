@@ -7,6 +7,7 @@ import { isNight } from './daynight.js';
 import { spawnCreature } from './creature-ai.js';
 import { solidAt } from './movement.js';
 import { play } from './audio.js';
+import { tidePressure } from './gloamtide.js';
 
 export function nightPressure(day) {
   return { gloamlings: Math.min(22, 4 + Math.floor(day * 1.6)), brutes: day >= 3 ? Math.min(5, 1 + Math.floor((day - 3) / 2)) : 0 };
@@ -22,10 +23,11 @@ export function updateSpawner(G, dt) {
   const night = isNight(G.clock.t);
   if (night) {
     const cap = nightPressure(G.clock.day);
+    const tide = tidePressure(G);
     const gl = near.filter((c) => c.type === 'gloamling').length;
     const br = near.filter((c) => c.type === 'gloam_brute').length;
-    if (gl < cap.gloamlings) trySpawn(G, 'gloamling', 520, 820);
-    if (br < cap.brutes && G.rng() < 0.25) {
+    if (gl < cap.gloamlings * tide) trySpawn(G, 'gloamling', 520, 820);
+    if (br < Math.ceil(cap.brutes * tide) && G.rng() < 0.25 * tide) {
       if (trySpawn(G, 'gloam_brute', 600, 900)) play('gloam');
     }
     return;

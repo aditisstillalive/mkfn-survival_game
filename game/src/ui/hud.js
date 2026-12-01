@@ -77,9 +77,10 @@ function drawClock(ctx, G, cx, y) {
   ctx.fillStyle = night ? '#dfe8ff' : '#ffd84a';
   ctx.beginPath(); ctx.arc(arcX + Math.cos(a) * (r - 9), arcY + Math.sin(a) * (r - 9), 7, 0, 7); ctx.fill();
   ctx.restore();
-  const phase = phaseOf(t);
-  const col = phase === 'Night' ? '#b8c8ff' : phase === 'Dusk' ? '#ffa860' : phase === 'Dawn' ? '#ffd8a0' : '#fff0b0';
-  text(ctx, `DAY ${G.clock.day} · ${phase.toUpperCase()}`, cx + 34, y + 28, 24, col, 'center');
+  const phase = G.gloamtide && isNight(t) ? 'Gloamtide' : phaseOf(t);
+  const col = phase === 'Gloamtide' ? '#d8a8ff' : phase === 'Night' ? '#b8c8ff' : phase === 'Dusk' ? '#ffa860' : phase === 'Dawn' ? '#ffd8a0' : '#fff0b0';
+  const label = `DAY ${G.clock.day} · ${phase.toUpperCase()}`;
+  text(ctx, label, cx + 34, y + 28, label.length > 15 ? 19 : 24, col, 'center');
   text(ctx, `${clockHours(t)}  ·  Nights ${G.clock.nightsSurvived}/${NIGHTS_TO_WIN}`, cx + 34, y + 58, 15, '#e8d8b8', 'center');
 }
 
@@ -172,8 +173,8 @@ function drawToast(ctx, G, cx, y) {
   if (!t || t.t <= 0) return;
   ctx.globalAlpha = Math.min(1, t.t);
   woodPanel(ctx, cx - 190, y, 380, 54);
-  text(ctx, 'MILESTONE REACHED', cx, y + 17, 13, '#ffd86a', 'center');
-  text(ctx, t.text, cx, y + 37, 18, '#fff3c4', 'center');
+  text(ctx, t.warn ? 'WARNING' : 'MILESTONE REACHED', cx, y + 17, 13, t.warn ? '#d8a8ff' : '#ffd86a', 'center');
+  text(ctx, t.text, cx, y + 37, 18, t.warn ? '#f0d8ff' : '#fff3c4', 'center');
   ctx.globalAlpha = 1;
 }
 

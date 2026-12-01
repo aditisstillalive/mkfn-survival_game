@@ -16,7 +16,7 @@ export function sceneDarkness(G) {
 
 export function drawLighting(ctx, G, time) {
   const cam = G.cam;
-  const tint = skyTint(G.clock.t);
+  const tint = G.gloamtide ? 'rgba(110,40,170,0.2)' : skyTint(G.clock.t);
   if (tint) {
     ctx.fillStyle = tint;
     ctx.fillRect(0, 0, cam.vw, cam.vh);
@@ -28,7 +28,7 @@ export function drawLighting(ctx, G, time) {
     const m = mask.getContext('2d');
     m.globalCompositeOperation = 'source-over';
     m.clearRect(0, 0, w, h);
-    m.fillStyle = `rgba(6,8,26,${dark})`;
+    m.fillStyle = G.gloamtide ? `rgba(18,4,34,${dark})` : `rgba(6,8,26,${dark})`;
     m.fillRect(0, 0, w, h);
     m.globalCompositeOperation = 'destination-out';
     const lights = lightSources(G);

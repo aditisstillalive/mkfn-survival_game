@@ -3,7 +3,7 @@
 
 import { TILE } from '../core/config.js';
 import { STRUCTURES } from '../data/structures.js';
-import { isLit } from '../systems/building.js';
+import { isLit, structureAt } from '../systems/building.js';
 import { shadow } from './sprites-nature.js';
 
 export function drawFlame(ctx, x, y, size, time, seed = 0) {
@@ -30,16 +30,43 @@ function logs(ctx, x, y, n, h, col, dark) {
   }
 }
 
+const WALLS = new Set(['wood_wall', 'stone_wall', 'spike_fence', 'wood_gate']);
+
+// 'v' when a wall piece only joins walls above or below it, so the run reads north-south.
+function wallRun(G, s) {
+  if (!WALLS.has(s.type)) return 'h';
+  const at = (dx, dy) => { const o = structureAt(G, s.tx + dx, s.ty + dy); return o && WALLS.has(o.type); };
+  const horiz = at(-1, 0) || at(1, 0);
+  const vert = at(0, -1) || at(0, 1);
+  return vert && !horiz ? 'v' : 'h';
+}
+
 export function drawStructure(ctx, s, time, G) {
   const def = STRUCTURES[s.type];
   const x = s.x, y = s.y + TILE / 2 - 2;
+  const run = G ? wallRun(G, s) : 'h';
   switch (s.type) {
     case 'wood_wall':
-      shadow(ctx, x + 4, y - 2, 18, 5);
-      logs(ctx, x, y, 4, 34, '#8a5d36', '#6e4626');
-      ctx.fillStyle = '#4a2f1a'; ctx.fillRect(x - 16, y - 22, 32, 4);
+      shadow(ctx, x + 4, y - 2, run === 'v' ? 9 : 18, 5);
+      if (run === 'v') {
+        // a palisade running north-south: posts seen end-on, stepping down the tile
+        for (let i = 0; i < 3; i++) logs(ctx, x, y - 20 + i * 10, 2, 26, i % 2 ? '#8a5d36' : '#7a5030', '#6e4626');
+        ctx.fillStyle = '#4a2f1a'; ctx.fillRect(x - 8, y - 22, 16, 3);
+      } else {
+        logs(ctx, x, y, 4, 34, '#8a5d36', '#6e4626');
+        ctx.fillStyle = '#4a2f1a'; ctx.fillRect(x - 16, y - 22, 32, 4);
+      }
       break;
     case 'stone_wall':
+      if (run === 'v') {
+        shadow(ctx, x + 4, y - 2, 10, 5);
+        for (let r = 0; r < 5; r++) {
+          ctx.fillStyle = r % 2 ? '#9a9da3' : '#85898f';
+          ctx.fillRect(x - 10 + (r % 2 ? 2 : 0), y - 10 - r * 8, 18, 9);
+        }
+        ctx.fillStyle = '#b3b6bb'; ctx.fillRect(x - 10, y - 50, 20, 9);
+        break;
+      }
       shadow(ctx, x + 4, y - 2, 18, 5);
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 2; c++) {
@@ -141,6 +168,59 @@ export function drawStructure(ctx, s, time, G) {
       ctx.fillStyle = '#a03a2a';
       ctx.beginPath(); ctx.moveTo(x - 20, y - 84); ctx.lineTo(x, y - 98); ctx.lineTo(x + 20, y - 84); ctx.fill();
       break;
+    case 'bonfire': {
+      shadow(ctx, x, y - 6, 24, 8, 0.2);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.fillStyle = i % 2 ? '#8b8e93' : '#6f7378';
+        ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 20, y - 8 + Math.sin(a) * 9, 6, 5, 0, 0, 7); ctx.fill();
+      }
+      ctx.strokeStyle = '#5a3a20'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI; ctx.moveTo(x - Math.cos(a) * 14, y - 4); ctx.lineTo(x + Math.cos(a) * 4, y - 22); }
+      ctx.stroke();
+      if (isLit(s)) drawFlame(ctx, x, y - 8, 15 + Math.min(1, s.fuel / 150) * 7, time, s.id);
+      break;
+    }
+    case 'farm_plot': {
+      ctx.fillStyle = '#4a321e'; ctx.fillRect(x - 15, y - 26, 30, 24);
+      ctx.fillStyle = '#5e4028';
+      for (let r = 0; r < 3; r++) ctx.fillRect(x - 13, y - 23 + r * 8, 26, 4);
+      const g = s.growth || 0;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const px = x - 9 + c * 9, py = y - 21 + r * 8;
+          ctx.fillStyle = '#5fa846';
+          ctx.fillRect(px - 1, py - 3 * g - 2, 2, 3 * g + 2);
+          if (g > 0.5) { ctx.beginPath(); ctx.arc(px, py - 4 * g - 2, 2.5 * g + 1, 0, 7); ctx.fill(); }
+          if (g >= 1) { ctx.fillStyle = '#e0344c'; ctx.beginPath(); ctx.arc(px + 1.5, py - 6, 1.8, 0, 7); ctx.fill(); }
+        }
+      }
+      break;
+    }
+    case 'snare':
+      ctx.strokeStyle = '#c8a86a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(x, y - 8, 9, 4, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#6e4626'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + 10, y - 2); ctx.lineTo(x + 12, y - 24); ctx.stroke();
+      ctx.strokeStyle = '#c8a86a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x + 12, y - 22); ctx.quadraticCurveTo(x + 4, y - 18, x + 6, y - 8); ctx.stroke();
+      if (s.caught) {
+        ctx.fillStyle = s.caught === 'hare' ? '#c8a878' : '#2a2a30';
+        ctx.beginPath(); ctx.ellipse(x - 1, y - 10, 7, 5, 0, 0, 7); ctx.fill();
+      }
+      break;
+    case 'ember_ward': {
+      shadow(ctx, x + 3, y - 2, 14, 5);
+      ctx.fillStyle = '#6a6c74';
+      ctx.beginPath(); ctx.moveTo(x - 11, y); ctx.lineTo(x - 7, y - 40); ctx.lineTo(x + 7, y - 40); ctx.lineTo(x + 11, y); ctx.fill();
+      const pulse = 0.7 + Math.sin(time * 3 + s.id) * 0.3;
+      ctx.fillStyle = `rgba(255,${150 + pulse * 60},70,${pulse})`;
+      ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 5, y - 24); ctx.lineTo(x, y - 12); ctx.lineTo(x - 5, y - 24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9b7bff';
+      ctx.beginPath(); ctx.arc(x, y - 44, 5, 0, 7); ctx.fill();
+      break;
+    }
     case 'beacon':
       shadow(ctx, x + 6, y - 2, 22, 7);
       ctx.fillStyle = '#7c7f86';

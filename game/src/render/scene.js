@@ -8,13 +8,12 @@ import { viewRect } from './camera.js';
 import { drawNode } from './sprites-nature.js';
 import { drawStructure, drawGhost } from './sprites-camp.js';
 import { drawCreature } from './sprites-creatures.js';
-import { drawPlayer } from './sprites-player.js';
+import { drawPlayer, drawFishingLine } from './sprites-player.js';
 import { drawItemIcon } from './item-icons.js';
 import { drawLighting } from './lighting.js';
 import { drawWeather } from './weather-fx.js';
 import { heldId } from '../systems/combat.js';
 import { canPlace } from '../systems/building.js';
-
 export function drawScene(ctx, G, time, dt, input) {
   const cam = G.cam;
   ctx.save();
@@ -62,12 +61,15 @@ export function drawScene(ctx, G, time, dt, input) {
     drawGhost(ctx, G.ui.buildType, tx, ty, canPlace(G, G.ui.buildType, tx, ty).ok, time);
   }
 
-  // arrows
-  ctx.strokeStyle = '#efe4cf';
+  drawFishingLine(ctx, G, time);
+
+  // arrows; ember arrows trail fire
   ctx.lineWidth = 2;
   for (const a of G.projectiles) {
     const k = 0.03;
+    ctx.strokeStyle = a.burn ? '#ffb347' : '#efe4cf';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - a.vx * k, a.y - a.vy * k); ctx.stroke();
+    if (a.burn) { ctx.fillStyle = '#ff6a2b'; ctx.beginPath(); ctx.arc(a.x, a.y, 3, 0, 7); ctx.fill(); }
   }
 
   // particles

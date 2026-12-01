@@ -68,7 +68,7 @@ function drawBestiary(ctx, G, x, y, w, h, time) {
   parchment(ctx, x, y, w, h);
   const seen = CREATURE_ORDER.filter((t) => G.stats.seen[t]).length;
   text(ctx, `BESTIARY ${seen}/${CREATURE_ORDER.length}`, x + 14, y + 18, 15, '#5a2f1a', 'left', 'bold', false);
-  const cols = 3, cw = (w - 20) / cols, ch = (h - 40) / 3;
+  const cols = 4, cw = (w - 20) / cols, ch = (h - 40) / Math.ceil(CREATURE_ORDER.length / cols);
   CREATURE_ORDER.forEach((type, i) => {
     const def = CREATURES[type];
     const cx = x + 10 + (i % cols) * cw, cy = y + 34 + Math.floor(i / cols) * ch;
@@ -77,7 +77,7 @@ function drawBestiary(ctx, G, x, y, w, h, time) {
     const known = G.stats.seen[type];
     ctx.save();
     ctx.beginPath(); ctx.rect(cx + 3, cy + 2, cw - 6, ch - 30); ctx.clip();
-    const scale = def.r > 16 ? 0.95 : 1.4;
+    const scale = def.r > 16 ? 0.8 : def.r > 12 ? 1 : 1.3;
     ctx.translate(cx + cw / 2 - 4, cy + ch - 38);
     ctx.scale(scale, scale);
     if (!known) ctx.filter = 'brightness(0)';

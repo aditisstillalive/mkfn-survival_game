@@ -48,6 +48,23 @@ export function drawPlayer(ctx, p, held, time) {
   }
 }
 
+// Line and bobber while fishing; the bobber dips just before the bite.
+export function drawFishingLine(ctx, G, time) {
+  const p = G.player, f = p.fishing;
+  if (!f) return;
+  const dip = f.t < 0.7 ? 4 : Math.sin(time * 3) * 1.5;
+  ctx.strokeStyle = 'rgba(240,240,230,0.7)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(p.x + Math.cos(p.angle) * 22, p.y - 22);
+  ctx.quadraticCurveTo((p.x + f.x) / 2, Math.max(p.y, f.y) + 6, f.x, f.y + dip);
+  ctx.stroke();
+  ctx.fillStyle = '#e0473b';
+  ctx.beginPath(); ctx.arc(f.x, f.y + dip, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(f.x - 1, f.y + dip - 4, 2, 2);
+}
+
 function drawHeld(ctx, p, held, swing, time) {
   if (!held) return;
   const def = ITEMS[held];

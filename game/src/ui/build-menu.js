@@ -6,14 +6,14 @@ import { drawItemIcon } from '../render/item-icons.js';
 import { woodPanel, text, roundRect, hit } from './theme.js';
 
 export function drawBuildMenu(ctx, G, W, H, time) {
-  const card = 74, gap = 5;
-  const w = BUILD_ORDER.length * (card + gap) + 18;
-  const x0 = W / 2 - w / 2, y0 = H - 112 - 118;
-  woodPanel(ctx, x0, y0, w, 112, 0.94);
+  const card = 74, gap = 5, perRow = Math.ceil(BUILD_ORDER.length / 2);
+  const w = perRow * (card + gap) + 15;
+  const x0 = W / 2 - w / 2, y0 = H - 112 - 222;
+  woodPanel(ctx, x0, y0, w, 216, 0.94);
   text(ctx, `BUILD · ${BUILD_ORDER.length} structures · click a card, then the ground · B to close`, W / 2, y0 - 12, 14, '#ffd27a', 'center');
   BUILD_ORDER.forEach((type, i) => {
     const def = STRUCTURES[type];
-    const cx = x0 + 10 + i * (card + gap), cy = y0 + 8;
+    const cx = x0 + 10 + (i % perRow) * (card + gap), cy = y0 + 8 + Math.floor(i / perRow) * 102;
     const sel = G.ui.buildType === type;
     const afford = G.player.inv.has(def.cost);
     ctx.fillStyle = sel ? 'rgba(255,190,90,0.35)' : 'rgba(0,0,0,0.35)';

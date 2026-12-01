@@ -98,6 +98,11 @@ export function updateStructures(G, dt) {
       if (G.rng() < dt * (s.type === 'campfire' ? 14 : 4)) ember(G.fx, G.rng, s.x, s.y - 8);
     }
     if (def.water) s.water = Math.min(100, s.water + wet * dt * 2.5);
+    if (def.farm) s.growth = Math.min(1, (s.growth || 0) + (dt / 140) * (1 + wet));
+    if (def.trap && !s.caught) {
+      s.catchIn = (s.catchIn ?? 40) - dt;
+      if (s.catchIn <= 0) s.caught = G.rng() < 0.6 ? 'hare' : 'marsh_crow';
+    }
     if (s.type === 'beacon' && G.rng() < dt * 20) ember(G.fx, G.rng, s.x, s.y - 40);
   }
 }
@@ -125,6 +130,24 @@ export function interactStructure(G, s) {
     p.thirst = Math.min(100, p.thirst + 30);
     play('drink');
     return 'Drank rainwater (+30 thirst)';
+  }
+  if (def.farm) {
+    if ((s.growth || 0) < 1) return `Emberberries growing (${Math.round((s.growth || 0) * 100)}%)`;
+    s.growth = 0;
+    p.inv.add('berries', 5);
+    p.inv.add('seeds', 1);
+    G.stats.gathered.berries = (G.stats.gathered.berries || 0) + 5;
+    return 'Harvested 5 Emberberries and replanted';
+  }
+  if (def.trap) {
+    if (!s.caught) return `Snare set (${Math.max(0, Math.round(s.catchIn ?? 40))}s)`;
+    const drops = s.caught === 'hare' ? { raw_meat: 1, hide: 1 } : { feather: 3 };
+    for (const [id, n] of Object.entries(drops)) p.inv.add(id, n);
+    G.stats.slain[s.caught] = (G.stats.slain[s.caught] || 0) + 1;
+    G.stats.seen[s.caught] = true;
+    s.caught = null;
+    s.catchIn = G.rng.range(35, 70);
+    return 'Emptied the snare and reset it';
   }
   if (def.cures) {
     if (!p.inv.remove('raw_meat', 1)) return 'Hang raw meat here to cure it';

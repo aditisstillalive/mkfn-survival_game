@@ -26,27 +26,29 @@ export function drawCraftPanel(ctx, G, W, H) {
     ctx.fillStyle = near ? 'rgba(120,170,80,0.18)' : 'rgba(0,0,0,0.25)';
     roundRect(ctx, cx, cy, colW - 10, h - 64, 6); ctx.fill();
     text(ctx, tier.name.toUpperCase(), cx + 12, cy + 16, 15, near ? '#c8f0a0' : '#c8b8a0');
-    text(ctx, near ? 'IN REACH' : tier.station ? `build a ${STRUCTURES[tier.station].name}` : '', cx + colW - 22, cy + 16, 11, near ? '#9fe080' : '#e09080', 'right', 'normal');
+    text(ctx, near ? 'NEAR' : tier.station ? `build a ${STRUCTURES[tier.station].name}` : '', cx + colW - 22, cy + 16, 11, near ? '#9fe080' : '#e09080', 'right', 'normal');
     const list = RECIPES.filter((r) => r.tier === tier.id);
+    const rowH = Math.min(50, (h - 104) / Math.max(...TIERS.map((t) => RECIPES.filter((r) => r.tier === t.id).length)));
+    const k = rowH / 50;
     list.forEach((r, ri) => {
-      const ry = cy + 32 + ri * 50;
+      const ry = cy + 30 + ri * rowH;
       const afford = G.player.inv.has(r.cost);
       const ok = afford && near;
       ctx.fillStyle = ok ? 'rgba(255,220,140,0.16)' : 'rgba(0,0,0,0.2)';
-      roundRect(ctx, cx + 6, ry, colW - 22, 46, 5); ctx.fill();
+      roundRect(ctx, cx + 6, ry, colW - 22, rowH - 3, 5); ctx.fill();
       if (ok) { ctx.strokeStyle = 'rgba(255,210,120,0.6)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       ctx.globalAlpha = near ? 1 : 0.55;
-      drawItemIcon(ctx, r.out, cx + 28, ry + 23, 32);
-      text(ctx, `${ITEMS[r.out].name}${r.n > 1 ? ` ×${r.n}` : ''}`, cx + 50, ry + 13, 14, ok ? '#fff3c4' : '#d8c8b0');
-      let ix = cx + 50;
+      drawItemIcon(ctx, r.out, cx + 24, ry + rowH / 2 - 1, 30 * k + 2);
+      text(ctx, `${ITEMS[r.out].name}${r.n > 1 ? ` ×${r.n}` : ''}`, cx + 44, ry + 12 * k + 1, 13, ok ? '#fff3c4' : '#d8c8b0');
+      let ix = cx + 44;
       for (const [id, n] of Object.entries(r.cost)) {
         const have = G.player.inv.count(id) >= n;
-        drawItemIcon(ctx, id, ix + 8, ry + 33, 16);
-        text(ctx, String(n), ix + 18, ry + 34, 12, have ? '#a8f088' : '#ff8a7a', 'left');
-        ix += 36;
+        drawItemIcon(ctx, id, ix + 7, ry + 32 * k, 15);
+        text(ctx, String(n), ix + 16, ry + 33 * k, 11, have ? '#a8f088' : '#ff8a7a', 'left');
+        ix += 32;
       }
       ctx.globalAlpha = 1;
-      hit(G, cx + 6, ry, colW - 22, 46, () => craft(G, r));
+      hit(G, cx + 6, ry, colW - 22, rowH - 3, () => craft(G, r));
     });
   });
   drawPack(ctx, G, x + w - packW - 12, y + 50, packW, h - 64);

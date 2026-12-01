@@ -13,6 +13,7 @@ import { interactStructure, placeStructure } from './building.js';
 import { floatText } from './effects.js';
 import { isNight } from './daynight.js';
 import { play } from './audio.js';
+import { castLine } from './fishing.js';
 
 export function createPlayer(x, y) {
   const inv = new Inventory();
@@ -83,8 +84,16 @@ export function updatePlayer(G, input, dt) {
   if (input.pressed('KeyR')) eatBest(G);
 }
 
-// Left click always swings: a tool or weapon if held, bare hands otherwise. Right click eats.
+// Left click swings: a tool or weapon if held, bare hands otherwise; a rod casts. Right click eats.
 function useHeld(G) {
+  const id = heldId(G);
+  if (id && ITEMS[id].fish) {
+    if (!G.player.fishing && G.player.cooldown <= 0) {
+      castLine(G);
+      G.player.cooldown = 0.5;
+    }
+    return;
+  }
   playerAttack(G);
 }
 
@@ -138,6 +147,7 @@ export function interact(G) {
 function sleep(G) {
   const p = G.player;
   if (!isNight(G.clock.t)) return floatText(G.fx, p.x, p.y - 30, 'Sleep comes only at night', '#ffe6a8');
+  if (G.gloamtide) return floatText(G.fx, p.x, p.y - 30, 'No one sleeps through the Gloamtide', '#d8b8ff');
   const threat = G.creatures.some((c) => c.type.startsWith('gloam') && Math.hypot(c.x - p.x, c.y - p.y) < 380);
   if (threat) return floatText(G.fx, p.x, p.y - 30, 'Too dangerous to sleep', '#ffb0a0');
   G.ui.sleepFade = 1.5;
