@@ -234,6 +234,15 @@ export function drawStructure(ctx, s, time, G) {
     ctx.fillStyle = `rgba(255,255,255,${s.flash * 4})`;
     ctx.fillRect(x - 16, y - 40, 32, 40);
   }
+  // fuel gauge over fires: every log fed here is a log not spent on walls
+  if (def.maxFuel && s.type !== 'torch_post' && G) {
+    const k = Math.max(0, s.fuel / def.maxFuel);
+    const gy = y - (s.type === 'bonfire' ? 62 : 46);
+    ctx.fillStyle = 'rgba(20,12,6,0.75)'; ctx.fillRect(x - 17, gy, 34, 6);
+    ctx.fillStyle = k > 0.3 ? '#ffb347' : '#ff5a3a'; ctx.fillRect(x - 16, gy + 1, 32 * k, 4);
+    ctx.font = `bold 10px Georgia, serif`; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffe6b0'; ctx.fillText(`${Math.ceil(s.fuel)}s`, x, gy - 3);
+  }
   if (s.hp < s.maxHp && def.hp < 999) {
     const w = 28, k = s.hp / s.maxHp;
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x - w / 2, y + 2, w, 4);

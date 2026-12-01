@@ -161,14 +161,14 @@ export function stageShot(G, name, input) {
     fillPack(G, [['stone_axe', 1], ['spear', 1], ['torch', 3], ['wood', 46], ['stone', 31], ['fiber', 24], ['resin', 7], ['cooked_meat', 4]],
       [['flint', 11], ['hide', 9], ['bone', 7], ['feather', 8], ['iron_ore', 6], ['charcoal', 4], ['iron', 5], ['herb', 5], ['clay', 8], ['frost_lily', 1], ['gloam_shard', 3], ['raw_meat', 4], ['mushroom', 4], ['flask', 2], ['berries', 9], ['stone_pick', 1]]);
     markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench'], { tusk_boar: 1, gloamling: 4 });
-    Object.assign(p, { x: (site.tx + 6.5) * TILE, y: (site.ty + 5.3) * TILE, hp: 88, hunger: 72, thirst: 55, warmth: 76, stamina: 90, sel: 0 });
-    spawnCreature(G, 'tusk_boar', p.x + 120, p.y + 110).dir = Math.PI;
-    spawnCreature(G, 'briar_wolf', p.x + 160, p.y - 40).dir = Math.PI;
-    spawnCreature(G, 'marsh_crow', p.x + 60, p.y + 190);
+    Object.assign(p, { x: (site.tx + 7.9) * TILE, y: (site.ty + 5.4) * TILE, hp: 88, hunger: 72, thirst: 55, warmth: 76, stamina: 90, sel: 0 });
+    spawnCreature(G, 'tusk_boar', p.x + 70, p.y + 150).dir = Math.PI;
+    spawnCreature(G, 'briar_wolf', p.x + 110, p.y - 70).dir = Math.PI;
+    spawnCreature(G, 'marsh_crow', p.x + 20, p.y + 230);
     G.log.push('Built Workbench', 'Built Furnace', 'Crafted Iron Ingot', 'Crafted Flint Spear');
     simulate(G, input, 0.3);
     G.ui.panel = 'craft';
-    frame(G, p.x - 230, p.y - 40);
+    frame(G, p.x - 300, p.y - 40);
   } else if (name === 'night') {
     G.clock.t = 0.93; G.clock.day = 8; G.clock.nightsSurvived = 7;
     Object.assign(G.weather, { kind: 'storm', level: 1, timer: 999, boltIn: 999 });

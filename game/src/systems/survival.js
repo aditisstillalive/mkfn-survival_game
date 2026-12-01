@@ -62,9 +62,28 @@ export function updateVitals(G, dt) {
   if (p.hunger <= 0) { p.hp -= DRAIN.starveHp * dt; p.alarms.push('Starving'); }
   if (p.thirst <= 0) { p.hp -= DRAIN.starveHp * 1.3 * dt; p.alarms.push('Parched'); }
   if (p.warmth <= 10) { p.hp -= DRAIN.freezeHp * dt; p.alarms.push('Freezing'); }
-  if (p.hunger > 55 && p.thirst > 45 && p.warmth > 35 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 0.8 * dt);
+  p.statuses = statusesOf(G, p, ins);
+  if (p.hp > 0 && p.hunger > 55 && p.thirst > 45 && p.warmth > 35 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 0.8 * dt);
   p.warmth = clamp(p.warmth, 0, 100);
 }
+
+// The conditions shown as chips under the vitals: [label, tone] where tone is good | bad | warn.
+function statusesOf(G, p, ins) {
+  const out = [];
+  const dark = darknessAt(G.clock.t) > 0.45;
+  const lit = G.sgrid.query(p.x, p.y, 380).some((s) => STRUCTURES[s.type].scares && isLit(s) && Math.hypot(s.x - p.x, s.y - p.y) < STRUCTURES[s.type].light * 0.72);
+  if (dark) out.push(lit || heldLight(G) ? ['In firelight', 'good'] : ['In the dark', 'bad']);
+  if (p.temp > air(G) + 4) out.push(['By the fire', 'good']);
+  if (p.wet > 0.4) out.push(['Soaked', 'warn']);
+  if (ins > 0) out.push([`Insulated ${Math.round(ins * 100)}%`, 'good']);
+  if (armor(G) > 0) out.push([`Armour ${Math.round(armor(G) * 100)}%`, 'good']);
+  if (p.hunger > 70 && p.thirst > 60) out.push(['Well fed', 'good']);
+  if (p.sprinting) out.push(['Sprinting', 'warn']);
+  for (const a of p.alarms) out.push([a, 'bad']);
+  return out.slice(0, 4);
+}
+
+const air = (G) => biomeAt(G.terrain, G.player.x, G.player.y).temp - darknessAt(G.clock.t) * 12 - weatherChill(G.weather);
 
 // Eat, drink or apply an item from the pack; returns the words for the log, or null.
 export function consume(G, id) {

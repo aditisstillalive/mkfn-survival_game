@@ -9,7 +9,7 @@ import { drawItemIcon } from '../render/item-icons.js';
 import { woodPanel, parchment, text, roundRect, hit } from './theme.js';
 
 export function drawCraftPanel(ctx, G, W, H) {
-  const x = 14, y = 204, w = W - 254, h = H - 204 - 112;
+  const x = 14, y = 226, w = W - 254, h = H - 226 - 112;
   woodPanel(ctx, x, y, w, h, 0.95);
   const stations = stationsNear(G);
   text(ctx, 'CRAFTING', x + 22, y + 26, 22, '#ffd27a');

@@ -20,14 +20,17 @@ firelight and gnaw at your walls. Keep a fire fed, survive ten nights and kindle
   clothing) and stamina.
 - **World:** a generated island of 10 biomes, from Ember Meadow and Needle Dark to Sallow Fen,
   Ashwaste and Frostpeak, with 12 kinds of gatherable node.
-- **Crafting:** 21 recipes over 4 stations (by hand, Workbench, Furnace, Campfire), 36 items.
-- **Building:** 14 structures — palisades, stone walls, spike fences, gates, torch posts, campfire,
-  workbench, furnace, tent, chest, rain barrel, drying rack, watchtower and the Beacon.
-- **Threats:** 9 creatures, from Dune Hares and Tusk Boars to Briar Wolf packs, Fen Lurkers, Ash
-  Crawlers, Mossback Bears, and the night-born Gloamlings and Gloam Brutes.
+- **Crafting:** 30 recipes over 4 stations (by hand, Workbench, Furnace, Campfire), 47 items.
+- **Building:** 18 structures — palisades, stone walls, spike fences, gates, torch posts, campfire,
+  bonfire, ember ward, workbench, furnace, tent, chest, rain barrel, drying rack, farm plot, snare,
+  watchtower and the Beacon.
+- **Food:** foraging, hunting, fishing with a rod, farm plots, snares, cooking and curing.
+- **Threats:** 12 creatures, from Dune Hares, Marsh Crows and Ember Crabs to Briar Wolf packs, Fen
+  Lurkers, Ash Crawlers, Rime Stalkers, Mossback Bears, and the night-born Gloamlings and Gloam Brutes.
 - **Day and night, weather:** a full day clock with dusk and dawn, rain, storms with lightning, fog
-  and snow on the peaks; fires burn fuel faster in the rain.
-- **Progress:** 12 milestones on the road to the Beacon, a bestiary and an atlas in the journal.
+  and snow on the peaks; fires burn fuel faster in the rain. Every fourth night is a **Gloamtide**:
+  twice the Gloam, and no sleeping through it.
+- **Progress:** 14 milestones on the road to the Beacon, a bestiary and an atlas in the journal.
 
 ## Controls
 

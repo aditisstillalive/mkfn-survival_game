@@ -11,7 +11,7 @@ import { biomeAt } from '../world/terrain.js';
 import { nextObjective, objectiveProgress } from '../systems/progression.js';
 import { drawItemIcon } from '../render/item-icons.js';
 import { drawMinimap, creatureDotColor } from './minimap.js';
-import { woodPanel, text, bar, vitalIcon, roundRect, hit } from './theme.js';
+import { woodPanel, text, bar, vitalIcon, roundRect, hit, FONT } from './theme.js';
 
 export function uiScale(G) {
   return Math.max(0.7, Math.min(1.6, G.cam.vh / 800));
@@ -55,7 +55,26 @@ function drawVitals(ctx, G, x, y, time) {
     bar(ctx, x + 112, ry, 132, 18, frac, color, low);
     text(ctx, val, x + 278, ry + 9, 14, frac < 0.25 ? '#ff8a7a' : '#f4e6c8', 'right');
   });
-  if (p.alarms && p.alarms.length) text(ctx, p.alarms.join(' · ').toUpperCase(), x + 146, y + 194, 15, '#ff6a5a', 'center');
+  drawStatusChips(ctx, p.statuses || [], x, y + 186, time);
+}
+
+const TONES = { good: ['rgba(60,110,50,0.85)', '#c8f0a0'], bad: ['rgba(120,30,30,0.9)', '#ffc0b0'], warn: ['rgba(120,90,30,0.85)', '#ffe0a0'] };
+
+function drawStatusChips(ctx, list, x, y, time) {
+  let cx = x;
+  ctx.font = `bold 12px ${FONT}`;
+  for (const [label, tone] of list) {
+    const w = ctx.measureText(label).width + 18;
+    if (cx + w > x + 292) break;
+    const [bg, fg] = TONES[tone];
+    ctx.fillStyle = bg;
+    roundRect(ctx, cx, y, w, 20, 10); ctx.fill();
+    ctx.strokeStyle = tone === 'bad' ? `rgba(255,120,100,${0.5 + Math.sin(time * 6) * 0.4})` : 'rgba(255,230,180,0.35)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+    text(ctx, label, cx + w / 2, y + 10, 12, fg, 'center', 'bold', false);
+    ctx.font = `bold 12px ${FONT}`;
+    cx += w + 5;
+  }
 }
 
 function drawClock(ctx, G, cx, y) {

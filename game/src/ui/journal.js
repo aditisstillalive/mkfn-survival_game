@@ -10,7 +10,7 @@ import { islandImage } from './minimap.js';
 import { woodPanel, parchment, text, roundRect } from './theme.js';
 
 export function drawJournal(ctx, G, W, H, time) {
-  const x = 14, y = 204, w = W - 254, h = H - 204 - 112;
+  const x = 14, y = 226, w = W - 254, h = H - 226 - 112;
   woodPanel(ctx, x, y, w, h, 0.95);
   text(ctx, "THE LAMPLIGHTER'S JOURNAL", x + 22, y + 26, 22, '#ffd27a');
   const done = OBJECTIVES.filter((o) => G.stats.done[o.id]).length;

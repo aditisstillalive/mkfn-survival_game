@@ -2,10 +2,11 @@
 //
 // Kindlewild is an original top-down survival game set on the Gloamreach, a fog-bound island where
 // the light dies every night. The Lamplighter gathers from 12 kinds of resource node across 10
-// biomes, crafts from a 21-recipe tree over 4 stations, builds a camp from 14 structures, and keeps
-// a fire fed through nights when the Gloam (creatures that shun light and gnaw at walls) rise.
-// Health, hunger, thirst, warmth and stamina; weather (rain, storm, fog, snow); 9 creatures;
-// 12 milestones to the Beacon. Plain ES modules and canvas 2D under game/, no library, no network.
+// biomes, crafts from a 30-recipe tree over 4 stations, builds a camp from 18 structures, fishes,
+// farms and sets snares, and keeps a fire fed through nights when the Gloam (creatures that shun
+// light and gnaw at walls) rise, twice as many on every fourth night, the Gloamtide.
+// Health, hunger, thirst, warmth and stamina; weather (rain, storm, fog, snow); 12 creatures;
+// 14 milestones to the Beacon. Plain ES modules and canvas 2D under game/, no library, no network.
 //
 // This program hands the game in: it copies game/ and screenshots/ next to it into the output
 // directory (/output in the grader, MAKEFUN_OUTPUT_DIR elsewhere) and writes dossier.json with the

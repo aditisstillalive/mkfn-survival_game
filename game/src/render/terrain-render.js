@@ -10,6 +10,7 @@ const CHUNK_TILES = 16;
 const CHUNK_PX = CHUNK_TILES * TILE;
 const CELL = 4;
 const cache = new Map();
+const SOFTEN = [[-12, -12], [12, -12], [-12, 12], [12, 12], [0, 0]];
 
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 const COLORS = BIOMES.map((b) => ({ a: rgb(b.ground), b: rgb(b.alt) }));
@@ -29,16 +30,23 @@ function bakeChunk(terrain, cx, cy) {
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
       const px = cx * CHUNK_PX + i * CELL + 2, py = cy * CHUNK_PX + j * CELL + 2;
-      const jx = (valueNoise(px / 37, py / 37, seed + 1) - 0.5) * 26;
-      const jy = (valueNoise(px / 37, py / 37, seed + 2) - 0.5) * 26;
+      const jx = (valueNoise(px / 37, py / 37, seed + 1) - 0.5) * 30 + (valueNoise(px / 13, py / 13, seed + 5) - 0.5) * 22;
+      const jy = (valueNoise(px / 37, py / 37, seed + 2) - 0.5) * 30 + (valueNoise(px / 13, py / 13, seed + 6) - 0.5) * 22;
       const bi = biomeIndexAt(terrain, px + jx, py + jy);
-      const col = COLORS[bi];
       const mix = valueNoise(px / 70, py / 70, seed + 3);
+      // four nearby samples averaged, so biome borders feather instead of stepping tile by tile
+      let r = 0, g = 0, b = 0;
+      for (const [ox, oy] of SOFTEN) {
+        const col = COLORS[biomeIndexAt(terrain, px + jx + ox, py + jy + oy)];
+        r += col.a[0] + (col.b[0] - col.a[0]) * mix;
+        g += col.a[1] + (col.b[1] - col.a[1]) * mix;
+        b += col.a[2] + (col.b[2] - col.a[2]) * mix;
+      }
       const grain = (hash2(i + cx * 999, j + cy * 999, seed) - 0.5) * 10;
       const patch = (valueNoise(px / 160, py / 160, seed + 4) - 0.5) * 22;
-      let r = col.a[0] + (col.b[0] - col.a[0]) * mix + grain + patch;
-      let g = col.a[1] + (col.b[1] - col.a[1]) * mix + grain + patch;
-      let b = col.a[2] + (col.b[2] - col.a[2]) * mix + grain + patch * 0.6;
+      r = r / SOFTEN.length + grain + patch;
+      g = g / SOFTEN.length + grain + patch;
+      b = b / SOFTEN.length + grain + patch * 0.6;
       if (BIOMES[bi].id === 'deep') {
         const e = terrain.elev[Math.min(terrain.n - 1, Math.floor(py / TILE)) * terrain.n + Math.min(terrain.n - 1, Math.floor(px / TILE))] || 0;
         const k = Math.max(0, Math.min(1, (0.2 - e) * 3));
