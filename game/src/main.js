@@ -22,6 +22,9 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
+// a handle for play-testing from the browser console
+window.kindlewild = { get state() { return G; } };
+
 const shot = params.get('shot');
 if (shot) {
   stageShot(G, shot, input, ctx);

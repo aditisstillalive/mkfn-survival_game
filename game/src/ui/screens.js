@@ -13,7 +13,7 @@ export function drawTitle(ctx, W, H, time) {
   woodPanel(ctx, cx - 300, H * 0.44, 600, 236);
   const lines = [
     ['WASD', 'walk  ·  Shift sprint'],
-    ['Mouse', 'aim  ·  Left click swing / gather / eat'],
+    ['Mouse', 'aim  ·  Left swing / gather  ·  Right eat / use'],
     ['E', 'use: drink, pick, feed fire, sleep in tent'],
     ['C / B / J', 'craft  ·  build  ·  journal'],
     ['1-8 · wheel', 'hotbar  ·  R eat best food  ·  M mute'],

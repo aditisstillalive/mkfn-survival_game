@@ -83,16 +83,8 @@ export function updatePlayer(G, input, dt) {
   if (input.pressed('KeyR')) eatBest(G);
 }
 
+// Left click always swings: a tool or weapon if held, bare hands otherwise. Right click eats.
 function useHeld(G) {
-  const id = heldId(G);
-  const def = id && ITEMS[id];
-  if (def && (def.kind === 'food' || def.kind === 'medicine')) {
-    if (G.player.cooldown <= 0) {
-      eatItem(G, id);
-      G.player.cooldown = 0.5;
-    }
-    return;
-  }
   playerAttack(G);
 }
 
