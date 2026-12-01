@@ -3,7 +3,6 @@
 import { PLAYER, TILE } from '../core/config.js';
 import { ITEMS } from '../data/items.js';
 import { NODES } from '../data/nodes.js';
-import { STRUCTURES } from '../data/structures.js';
 import { Inventory } from './inventory.js';
 import { biomeAt } from '../world/terrain.js';
 import { moveBody, speedFactor } from './movement.js';
@@ -160,5 +159,3 @@ function sleep(G) {
   for (const c of G.creatures) if (c.type.startsWith('gloam')) c.dead = true;
   G.log.push(`Slept until dawn. Day ${G.clock.day}`);
 }
-
-export const describeStructure = (s) => STRUCTURES[s.type].name;

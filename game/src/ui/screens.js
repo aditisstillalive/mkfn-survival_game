@@ -1,7 +1,6 @@
 // Full-screen moments: the title card, the light going out (death), and the Beacon kindled (victory).
 
 import { NIGHTS_TO_WIN } from '../core/config.js';
-import { CREATURES } from '../data/creatures.js';
 import { woodPanel, text } from './theme.js';
 
 export function drawTitle(ctx, W, H, time) {
@@ -53,5 +52,3 @@ export function drawEnd(ctx, G, W, H) {
   if (!won && G.player.lastHurtBy) text(ctx, `Last struck by: ${G.player.lastHurtBy}`, cx, H * 0.38 + 250, 16, '#ffb0a0', 'center', 'normal');
   text(ctx, 'Press Enter to begin a new vigil', cx, H * 0.38 + 290, 20, '#fff3c4', 'center');
 }
-
-export const creatureCount = () => Object.keys(CREATURES).length;

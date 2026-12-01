@@ -1,6 +1,5 @@
 // Crafting: which stations stand near the Lamplighter, what each recipe needs, and making it.
 
-import { RECIPES } from '../data/recipes.js';
 import { ITEMS } from '../data/items.js';
 import { STRUCTURES } from '../data/structures.js';
 import { isLit } from './building.js';
@@ -47,5 +46,3 @@ export function craft(G, recipe) {
   play('craft');
   return true;
 }
-
-export const recipesFor = (tier) => RECIPES.filter((r) => r.tier === tier);

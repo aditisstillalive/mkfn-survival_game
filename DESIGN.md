@@ -9,8 +9,9 @@ keep a hearth burning, gather, craft and build, and survive ten nights to kindle
 1. **Complete survival game in the screenshots** — every shot shows the character on the world,
    the day/night clock, health + hunger (+ thirst, warmth, stamina) bars, the hotbar inventory with
    counts, a gathered pickup floater, built structures, and a threat on screen.
-2. **Fun and depth** — gather (12 resource nodes) → craft (30+ recipes, 4 tiers: hand, workbench,
-   furnace, beacon) → answer dangers (9 creatures, night-only Gloam that fear light). Fire burns
+2. **Fun and depth** — gather (12 resource nodes, fishing, farm plots, snares) → craft (30 recipes,
+   4 stations: hand, workbench, furnace, campfire) → build (18 structures) → answer dangers
+   (12 creatures, night-only Gloam that fear light, a Gloamtide every fourth night). Fire burns
    wood as fuel: wood spent on walls is wood not spent on light (resource trade-offs everywhere:
    meat cooked vs eaten raw, torches vs fuel, water flasks vs time).
 3. **Feel and polish** — hit flash, knockback, damage numbers, pickup floaters that fly to the

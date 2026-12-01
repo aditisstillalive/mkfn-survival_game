@@ -44,5 +44,3 @@ export const RECIPES = [
   { out: 'tea', n: 1, tier: 'fire', cost: { herb: 2, flask: 1 } },
   { out: 'charcoal', n: 1, tier: 'fire', cost: { wood: 2 } },
 ];
-
-export const recipeKey = (r) => `${r.tier}:${r.out}`;
