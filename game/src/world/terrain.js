@@ -44,12 +44,6 @@ export function biomeAt(terrain, px, py) {
   return biomeAtTile(terrain, Math.floor(px / TILE), Math.floor(py / TILE));
 }
 
-export function isWalkable(terrain, px, py) {
-  return biomeAt(terrain, px, py).walk;
-}
-
-// The landing spot: a gentle meadow near the shore, as far as can be from the peaks and ash
-// where the hunters live.
 const GENTLE = new Set(['meadow', 'birchwood']);
 const HARSH = new Set(['frostpeak', 'stonecrown', 'ashwaste']);
 

@@ -1,17 +1,18 @@
-// Gatherable resource nodes: how many hits they take, which tool they need and what they yield.
-// tool: 'chop' or 'mine' with a minimum tier; hand nodes are picked with E or a bare swing.
+// Gatherable resource nodes: hits to break, the tool and tier they need, and what they yield.
+
+const N = (hp, tool, tier, r, yields, extra = {}) => ({ hp, tool, tier, r, solid: tool !== 'hand', yields, ...extra });
 
 export const NODES = {
-  tree:       { name: 'Whitebark',   hp: 5, tool: 'chop', tier: 0, r: 13, solid: true, yields: { wood: [2, 3] }, bonus: { resin: 0.25 }, regrow: 0 },
-  pine:       { name: 'Needle Pine', hp: 6, tool: 'chop', tier: 0, r: 12, solid: true, yields: { wood: [2, 4] }, bonus: { resin: 0.45 } },
-  deadtree:   { name: 'Ashen Snag',  hp: 3, tool: 'chop', tier: 0, r: 10, solid: true, yields: { wood: [1, 2] }, bonus: { charcoal: 0.3 } },
-  rock:       { name: 'Boulder',     hp: 6, tool: 'mine', tier: 0, r: 14, solid: true, yields: { stone: [2, 3] }, bonus: { flint: 0.3 } },
-  ore:        { name: 'Iron Vein',   hp: 8, tool: 'mine', tier: 1, r: 14, solid: true, yields: { iron_ore: [1, 2], stone: [1, 1] } },
-  flint:      { name: 'Flint Bed',   hp: 2, tool: 'hand', tier: 0, r: 8,  solid: false, yields: { flint: [1, 2] } },
-  clay:       { name: 'Clay Bank',   hp: 2, tool: 'hand', tier: 0, r: 9,  solid: false, yields: { clay: [1, 2] } },
-  bush:       { name: 'Emberberry',  hp: 1, tool: 'hand', tier: 0, r: 10, solid: false, yields: { berries: [2, 3], fiber: [1, 1] }, regrow: 90 },
-  herb:       { name: 'Moonwort',    hp: 1, tool: 'hand', tier: 0, r: 7,  solid: false, yields: { herb: [1, 2] } },
-  reeds:      { name: 'Reeds',       hp: 1, tool: 'hand', tier: 0, r: 8,  solid: false, yields: { fiber: [2, 3] } },
-  mushroom:   { name: 'Fen Cap',     hp: 1, tool: 'hand', tier: 0, r: 7,  solid: false, yields: { mushroom: [1, 2] } },
-  frost_lily: { name: 'Frost Lily',  hp: 1, tool: 'hand', tier: 0, r: 7,  solid: false, yields: { frost_lily: [1, 1] } },
+  tree: N(5, 'chop', 0, 13, { wood: [2, 3] }, { bonus: { resin: 0.25 } }),
+  pine: N(6, 'chop', 0, 12, { wood: [2, 4] }, { bonus: { resin: 0.45 } }),
+  deadtree: N(3, 'chop', 0, 10, { wood: [1, 2] }, { bonus: { charcoal: 0.3 } }),
+  rock: N(6, 'mine', 0, 14, { stone: [2, 3] }, { bonus: { flint: 0.3 } }),
+  ore: N(8, 'mine', 1, 14, { iron_ore: [1, 2], stone: [1, 1] }),
+  flint: N(2, 'hand', 0, 8, { flint: [1, 2] }),
+  clay: N(2, 'hand', 0, 9, { clay: [1, 2] }),
+  bush: N(1, 'hand', 0, 10, { berries: [2, 3], fiber: [1, 1] }, { regrow: 90 }),
+  herb: N(1, 'hand', 0, 7, { herb: [1, 2] }),
+  reeds: N(1, 'hand', 0, 8, { fiber: [2, 3] }),
+  mushroom: N(1, 'hand', 0, 7, { mushroom: [1, 2] }),
+  frost_lily: N(1, 'hand', 0, 7, { frost_lily: [1, 1] }),
 };

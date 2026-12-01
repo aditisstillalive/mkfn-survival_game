@@ -1,5 +1,4 @@
-// Look-ahead camera: leads toward the aim and the nearest threat so danger is on screen before it
-// arrives, eases smoothly, and shakes on hits.
+// Look-ahead camera: leads toward the aim and the nearest threat, so danger shows before it arrives.
 
 import { WORLD_PX } from '../core/config.js';
 import { clamp } from '../core/spatial.js';
@@ -16,10 +15,8 @@ export function createCamera(x, y) {
 export function updateCamera(G, dt, mouse, snap = false) {
   const cam = G.cam, p = G.player;
   cam.zoom = clamp(cam.vh / 560, 0.9, 2.2);
-  // lead toward the cursor
   const ax = clamp((mouse.x - cam.vw / 2) / cam.vw, -0.5, 0.5) * 160;
   const ay = clamp((mouse.y - cam.vh / 2) / cam.vh, -0.5, 0.5) * 120;
-  // and toward the closest hostile, so it enters the frame early
   let tx = 0, ty = 0, best = 560;
   for (const c of G.creatures) {
     if (c.dead || c.type === 'hare' || c.type === 'stag') continue;

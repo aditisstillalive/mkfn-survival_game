@@ -47,7 +47,9 @@ firelight and gnaw at your walls. Keep a fire fed, survive ten nights and kindle
 ## Run it
 
 Serve `game/` with any static server (for example `node serve.ts`) and open it in Chrome.
-`?shot=cover|craft|night|journal` stages the scenes used for the screenshots (`node tools/shoot.mjs`).
+The screenshots are real renders: `node tools/shoot.mjs` opens the game with `?shot=<scene>`, and
+`tools/stage-shots.js` sets up each scene through the game's own API (`window.kindlewild.api`)
+before the game's renderer draws it.
 
 ## Layout
 

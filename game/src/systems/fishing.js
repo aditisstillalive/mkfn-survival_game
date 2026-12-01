@@ -1,5 +1,4 @@
 // Fishing: cast a rod into water, wait without moving for the bite, reel in a Glassfin.
-// Time at the shore is time away from the fire: a trade of daylight for food.
 
 import { biomeAt } from '../world/terrain.js';
 import { giveItem } from './combat.js';

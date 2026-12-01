@@ -6,7 +6,6 @@ import { STRUCTURES } from '../data/structures.js';
 import { biomeAt } from '../world/terrain.js';
 import { structureAt } from './building.js';
 
-// Moves body by (dx, dy); returns the structure it bumped into, if any (creatures gnaw at it).
 export function moveBody(G, body, dx, dy, isCreature = false) {
   let bumped = null;
   const tryAxis = (ax, ay) => {

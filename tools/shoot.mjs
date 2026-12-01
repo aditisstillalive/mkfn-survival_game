@@ -1,5 +1,6 @@
 // Takes the entry's screenshots: serves game/ locally, opens each ?shot= scene listed in shots.json
-// in headless Chromium at 1280x800, and saves a JPEG under screenshots/ that fits the 256 KiB cap.
+// in headless Chromium at 1280x800, injects tools/stage-shots.js to stage it through the game's
+// own API, and saves a JPEG under screenshots/ that fits the 256 KiB cap.
 // usage: node tools/shoot.mjs   (PLAYWRIGHT_DIR points at a playwright install; MKFN_CHROME at a chrome binary)
 
 import http from 'node:http';
@@ -38,6 +39,9 @@ for (const { name, query } of shots) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => console.error(`${name}: ${e.message}`));
   await page.goto(`${base}/${query}`);
+  await page.waitForFunction(() => !!window.kindlewild, null, { timeout: 30000 });
+  await page.addScriptTag({ path: join(root, 'tools', 'stage-shots.js') });
+  await page.evaluate((scene) => window.stageShot(scene), new URLSearchParams(query).get('shot'));
   await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 30000 });
   let quality = 90, buf;
   do {

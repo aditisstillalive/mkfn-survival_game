@@ -1,9 +1,20 @@
-// Kindlewild boot: sizes the canvas to the window, wires input, runs the fixed-cap frame loop,
-// and hands off to the screenshot director when the page is opened with ?shot=<name>.
+// Kindlewild boot: canvas, input, the frame loop, and window.kindlewild for tests and shot staging.
 
+import { onClockEvent } from './systems/gloamtide.js';
+import { craft, stationsNear } from './systems/crafting.js';
+import { spawnCreature, updateCreatures } from './systems/creature-ai.js';
+import { addStructure, makeStructure, placeStructure } from './systems/building.js';
+import { updateWeather } from './systems/weather.js';
+import { drawLighting } from './render/lighting.js';
+import { updateVitals } from './systems/survival.js';
+import { playerAttack, dropItem, gatherNode } from './systems/combat.js';
+import { floatText } from './systems/effects.js';
+import { biomeAtTile } from './world/terrain.js';
+import { clearNodesAround, makeNode } from './world/resources.js';
+import { preloadChunksAround } from './render/terrain-render.js';
+import { TILE } from './core/config.js';
 import { createInput } from './core/input.js';
 import { createGame, updateGame, renderGame } from './game.js';
-import { stageShot } from './shots.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -22,15 +33,18 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-// a handle for play-testing from the browser console
-window.kindlewild = { get state() { return G; } };
+window.kindlewild = {
+  get state() { return G; },
+  input,
+  draw: () => renderGame(ctx, G, input, 1 / 60),
+  api: {
+    TILE, updateGame, onClockEvent, craft, stationsNear, spawnCreature, updateCreatures, addStructure, makeStructure,
+    placeStructure, updateWeather, drawLighting, updateVitals, playerAttack, gatherNode, dropItem, floatText, biomeAtTile,
+    clearNodesAround, makeNode, preloadChunksAround,
+  },
+};
 
-const shot = params.get('shot');
-if (shot) {
-  stageShot(G, shot, input, ctx);
-  renderGame(ctx, G, input, 1 / 60);
-  window.__shotReady = true;
-} else {
+if (!params.get('shot')) {
   let last = performance.now();
   let statusT = 0;
   const frame = (now) => {

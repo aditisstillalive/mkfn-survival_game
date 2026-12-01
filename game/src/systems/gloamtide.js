@@ -1,5 +1,4 @@
-// The Gloamtide: every fourth night the dark runs deep and violet, twice as many Gloam rise, and
-// the camp must hold till dawn. Surviving one is a milestone on the road to the Beacon.
+// The Gloamtide: every fourth night runs violet, twice the Gloam rise, and the camp must hold.
 
 import { play } from './audio.js';
 
@@ -21,5 +20,4 @@ export function onClockEvent(G, ev) {
   }
 }
 
-// How much harder the night presses: spawn caps scale by this.
 export const tidePressure = (G) => (G.gloamtide ? 1.9 : 1);

@@ -1,5 +1,4 @@
 // The crafting tree: four tiers, each unlocked by standing near the station that makes it.
-// tier 0 by hand, 1 at a Workbench, 2 at a Furnace, 3 at the Hearthstone (campfire) for cooking.
 
 export const TIERS = [
   { id: 'hand', name: 'By Hand', station: null },
@@ -8,39 +7,37 @@ export const TIERS = [
   { id: 'fire', name: 'Campfire', station: 'campfire' },
 ];
 
+const R = (tier, out, n, cost) => ({ tier, out, n, cost });
+
 export const RECIPES = [
-  // by hand
-  { out: 'stone_axe', n: 1, tier: 'hand', cost: { wood: 3, stone: 2, fiber: 2 } },
-  { out: 'stone_pick', n: 1, tier: 'hand', cost: { wood: 3, stone: 3, fiber: 2 } },
-  { out: 'torch', n: 2, tier: 'hand', cost: { wood: 1, resin: 1 } },
-  { out: 'spear', n: 1, tier: 'hand', cost: { wood: 4, flint: 2, fiber: 3 } },
-  { out: 'bandage', n: 1, tier: 'hand', cost: { fiber: 4, herb: 1 } },
-  { out: 'flask', n: 1, tier: 'hand', cost: { clay: 2 } },
-  { out: 'rope', n: 1, tier: 'hand', cost: { fiber: 3 } },
-  { out: 'seeds', n: 2, tier: 'hand', cost: { berries: 3 } },
-  { out: 'rod', n: 1, tier: 'hand', cost: { wood: 2, rope: 1 } },
-  // workbench
-  { out: 'plank', n: 2, tier: 'workbench', cost: { wood: 2 } },
-  { out: 'bow', n: 1, tier: 'workbench', cost: { wood: 5, rope: 2, resin: 1 } },
-  { out: 'arrow', n: 6, tier: 'workbench', cost: { wood: 2, flint: 1, feather: 2 } },
-  { out: 'fire_arrow', n: 4, tier: 'workbench', cost: { arrow: 4, resin: 1, charcoal: 1 } },
-  { out: 'frost_mantle', n: 1, tier: 'workbench', cost: { hide: 4, frost_lily: 2, rope: 2 } },
-  { out: 'shell_guard', n: 1, tier: 'workbench', cost: { shell: 6, rope: 2, hide: 2 } },
-  { out: 'fur_cloak', n: 1, tier: 'workbench', cost: { hide: 5, fiber: 6, bone: 2 } },
-  { out: 'hide_armor', n: 1, tier: 'workbench', cost: { hide: 6, bone: 4, fiber: 4 } },
-  { out: 'salve', n: 1, tier: 'workbench', cost: { herb: 3, resin: 1, frost_lily: 1 } },
-  { out: 'ember_charm', n: 1, tier: 'workbench', cost: { gloam_shard: 2, bone: 2, resin: 2 } },
-  // furnace
-  { out: 'iron', n: 1, tier: 'furnace', cost: { iron_ore: 2, charcoal: 1 } },
-  { out: 'charcoal', n: 2, tier: 'furnace', cost: { wood: 3 } },
-  { out: 'iron_axe', n: 1, tier: 'furnace', cost: { iron: 3, wood: 2 } },
-  { out: 'iron_pick', n: 1, tier: 'furnace', cost: { iron: 3, wood: 2 } },
-  { out: 'iron_blade', n: 1, tier: 'furnace', cost: { iron: 4, hide: 1, resin: 1 } },
-  { out: 'lantern', n: 1, tier: 'furnace', cost: { iron: 2, gloam_shard: 3, resin: 2 } },
-  // campfire cooking
-  { out: 'cooked_meat', n: 1, tier: 'fire', cost: { raw_meat: 1 } },
-  { out: 'stew', n: 1, tier: 'fire', cost: { cooked_meat: 1, mushroom: 2, flask: 1 } },
-  { out: 'cooked_fish', n: 1, tier: 'fire', cost: { raw_fish: 1 } },
-  { out: 'tea', n: 1, tier: 'fire', cost: { herb: 2, flask: 1 } },
-  { out: 'charcoal', n: 1, tier: 'fire', cost: { wood: 2 } },
+  R('hand', 'stone_axe', 1, { wood: 3, stone: 2, fiber: 2 }),
+  R('hand', 'stone_pick', 1, { wood: 3, stone: 3, fiber: 2 }),
+  R('hand', 'torch', 2, { wood: 1, resin: 1 }),
+  R('hand', 'spear', 1, { wood: 4, flint: 2, fiber: 3 }),
+  R('hand', 'bandage', 1, { fiber: 4, herb: 1 }),
+  R('hand', 'flask', 1, { clay: 2 }),
+  R('hand', 'rope', 1, { fiber: 3 }),
+  R('hand', 'seeds', 2, { berries: 3 }),
+  R('hand', 'rod', 1, { wood: 2, rope: 1 }),
+  R('workbench', 'plank', 2, { wood: 2 }),
+  R('workbench', 'bow', 1, { wood: 5, rope: 2, resin: 1 }),
+  R('workbench', 'arrow', 6, { wood: 2, flint: 1, feather: 2 }),
+  R('workbench', 'frost_mantle', 1, { hide: 4, frost_lily: 2, rope: 2 }),
+  R('workbench', 'shell_guard', 1, { shell: 6, rope: 2, hide: 2 }),
+  R('workbench', 'fur_cloak', 1, { hide: 5, fiber: 6, bone: 2 }),
+  R('workbench', 'hide_armor', 1, { hide: 6, bone: 4, fiber: 4 }),
+  R('workbench', 'salve', 1, { herb: 3, resin: 1, frost_lily: 1 }),
+  R('furnace', 'iron', 1, { iron_ore: 2, charcoal: 1 }),
+  R('furnace', 'charcoal', 2, { wood: 3 }),
+  R('furnace', 'iron_axe', 1, { iron: 3, wood: 2 }),
+  R('furnace', 'iron_pick', 1, { iron: 3, wood: 2 }),
+  R('furnace', 'iron_blade', 1, { iron: 4, hide: 1, resin: 1 }),
+  R('furnace', 'lantern', 1, { iron: 2, gloam_shard: 3, resin: 2 }),
+  R('furnace', 'ember_charm', 1, { gloam_shard: 2, bone: 2, resin: 2 }),
+  R('fire', 'cooked_meat', 1, { raw_meat: 1 }),
+  R('fire', 'stew', 1, { cooked_meat: 1, mushroom: 2, flask: 1 }),
+  R('fire', 'cooked_fish', 1, { raw_fish: 1 }),
+  R('fire', 'tea', 1, { herb: 2, flask: 1 }),
+  R('fire', 'fire_arrow', 4, { arrow: 4, resin: 1, charcoal: 1 }),
+  R('fire', 'charcoal', 1, { wood: 2 }),
 ];

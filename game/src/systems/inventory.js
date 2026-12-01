@@ -9,28 +9,21 @@ export class Inventory {
   }
 
   count(id) {
-    let n = 0;
-    for (const s of this.slots) if (s && s.id === id) n += s.n;
-    return n;
+    return this.slots.reduce((n, s) => n + (s?.id === id ? s.n : 0), 0);
   }
 
-  // Returns how many did not fit.
   add(id, n = 1) {
-    const max = ITEMS[id] ? ITEMS[id].stack : 99;
+    const max = ITEMS[id]?.stack ?? 99;
     for (const s of this.slots) {
-      if (n <= 0) break;
-      if (s && s.id === id && s.n < max) {
-        const put = Math.min(max - s.n, n);
-        s.n += put;
-        n -= put;
-      }
+      if (s?.id !== id || s.n >= max) continue;
+      const put = Math.min(max - s.n, n);
+      s.n += put;
+      n -= put;
     }
     for (let i = 0; i < this.slots.length && n > 0; i++) {
-      if (!this.slots[i]) {
-        const put = Math.min(max, n);
-        this.slots[i] = { id, n: put };
-        n -= put;
-      }
+      if (this.slots[i]) continue;
+      this.slots[i] = { id, n: Math.min(max, n) };
+      n -= this.slots[i].n;
     }
     return n;
   }
@@ -39,12 +32,11 @@ export class Inventory {
     if (this.count(id) < n) return false;
     for (let i = this.slots.length - 1; i >= 0 && n > 0; i--) {
       const s = this.slots[i];
-      if (s && s.id === id) {
-        const take = Math.min(s.n, n);
-        s.n -= take;
-        n -= take;
-        if (s.n === 0) this.slots[i] = null;
-      }
+      if (s?.id !== id) continue;
+      const take = Math.min(s.n, n);
+      s.n -= take;
+      n -= take;
+      if (!s.n) this.slots[i] = null;
     }
     return true;
   }
@@ -59,12 +51,10 @@ export class Inventory {
     return true;
   }
 
-  // Best item for a job: the strongest tool of a kind, the warmest wearable, the richest fuel.
-  best(scoreFn) {
+  best(score) {
     let pick = null, top = 0;
     for (const s of this.slots) {
-      if (!s) continue;
-      const v = scoreFn(ITEMS[s.id] || {}, s.id);
+      const v = s ? score(ITEMS[s.id]) : 0;
       if (v > top) { top = v; pick = s.id; }
     }
     return pick;
