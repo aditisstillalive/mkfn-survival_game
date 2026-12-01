@@ -35,7 +35,7 @@ export function lightSources(G) {
 export function updateCreatures(G, dt) {
   const p = G.player;
   const dark = darknessAt(G.clock.t);
-  const lights = dark > 0.2 ? lightSources(G) : [];
+  const lights = lightSources(G);
   for (const c of G.creatures) {
     if (c.dead) continue;
     const def = CREATURES[c.type];

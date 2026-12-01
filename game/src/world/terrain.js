@@ -48,15 +48,30 @@ export function isWalkable(terrain, px, py) {
   return biomeAt(terrain, px, py).walk;
 }
 
-// The landing spot: the walkable tile nearest the island's heart whose biome is gentle.
-export function findSpawn(terrain, prefer = ['meadow', 'birchwood']) {
-  const n = terrain.n, c = n / 2;
-  for (let r = 0; r < n / 2; r++) {
-    for (let a = 0; a < Math.max(8, r * 6); a++) {
-      const ang = (a / Math.max(8, r * 6)) * Math.PI * 2;
-      const tx = Math.round(c + Math.cos(ang) * r), ty = Math.round(c + Math.sin(ang) * r);
-      if (prefer.includes(biomeAtTile(terrain, tx, ty).id)) return { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE };
+// The landing spot: a gentle meadow near the shore, as far as can be from the peaks and ash
+// where the hunters live.
+const GENTLE = new Set(['meadow', 'birchwood']);
+const HARSH = new Set(['frostpeak', 'stonecrown', 'ashwaste']);
+
+export function findSpawn(terrain) {
+  const n = terrain.n;
+  let best = null, bestScore = -Infinity;
+  for (let ty = 8; ty < n - 8; ty += 3) {
+    for (let tx = 8; tx < n - 8; tx += 3) {
+      if (!GENTLE.has(biomeAtTile(terrain, tx, ty).id)) continue;
+      let gentle = 0, harsh = 0, shore = 0;
+      for (let dy = -12; dy <= 12; dy += 2) {
+        for (let dx = -12; dx <= 12; dx += 2) {
+          const id = biomeAtTile(terrain, tx + dx, ty + dy).id;
+          if (GENTLE.has(id) && Math.abs(dx) < 7 && Math.abs(dy) < 7) gentle++;
+          if (HARSH.has(id)) harsh++;
+          if (id === 'strand' || id === 'shallows') shore++;
+        }
+      }
+      const score = gentle * 2 - harsh * 3 + Math.min(shore, 8) * 2;
+      if (score > bestScore) { bestScore = score; best = { tx, ty }; }
     }
   }
-  return { x: c * TILE, y: c * TILE };
+  if (!best) return { x: (n / 2) * TILE, y: (n / 2) * TILE };
+  return { x: (best.tx + 0.5) * TILE, y: (best.ty + 0.5) * TILE };
 }

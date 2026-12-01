@@ -39,8 +39,17 @@ export function updateSpawner(G, dt) {
   const biome = biomeAt(G.terrain, spot.x, spot.y).id;
   const options = Object.entries(CREATURES).filter(([, d]) => d.active !== 'night' && d.biomes.includes(biome));
   if (!options.length) return;
-  const [type, def] = G.rng.pick(options);
-  const count = def.pack || 1;
+  // the island eases you in: hunters grow likelier, and their packs larger, day by day
+  const day = G.clock.day;
+  const weightOf = (d) => (d.mood === 'hostile' ? Math.min(1, 0.2 + day * 0.2) : 1);
+  let roll = G.rng() * options.reduce((s, [, d]) => s + weightOf(d), 0);
+  let pick = options[0];
+  for (const o of options) {
+    roll -= weightOf(o[1]);
+    if (roll <= 0) { pick = o; break; }
+  }
+  const [type, def] = pick;
+  const count = Math.min(def.pack || 1, 1 + Math.floor(day / 2));
   for (let i = 0; i < count; i++) spawnCreature(G, type, spot.x + G.rng.range(-30, 30), spot.y + G.rng.range(-30, 30));
   if (type === 'briar_wolf') play('howl');
 }

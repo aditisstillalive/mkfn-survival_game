@@ -128,7 +128,7 @@ export function stageShot(G, name, input) {
   const site = findCampSite(G, 13, 9, ['birchwood', 'pinewood', 'meadow']);
   const p = G.player;
   if (name === 'cover') {
-    G.clock.t = 0.785; G.clock.day = 6; G.clock.nightsSurvived = 5;
+    G.clock.t = 0.777; G.clock.day = 6; G.clock.nightsSurvived = 5;
     Object.assign(G.weather, { kind: 'rain', level: 0.5, timer: 999 });
     buildCamp(G, site.tx, site.ty, CAMP_COVER);
     fillPack(G, FULL_KIT, PACK);

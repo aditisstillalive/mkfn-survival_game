@@ -12,6 +12,7 @@ import { drawPlayer, drawFishingLine } from './sprites-player.js';
 import { drawItemIcon } from './item-icons.js';
 import { drawLighting } from './lighting.js';
 import { drawWeather } from './weather-fx.js';
+import { drawAmbience } from './ambience.js';
 import { heldId } from '../systems/combat.js';
 import { canPlace } from '../systems/building.js';
 export function drawScene(ctx, G, time, dt, input) {
@@ -95,6 +96,7 @@ export function drawScene(ctx, G, time, dt, input) {
   }
   ctx.restore();
   drawWeather(ctx, G, time, dt);
+  drawAmbience(ctx, G, time, dt);
   drawFloatingText(ctx, G);
   if (G.fx.hurtFlash > 0) {
     const g = ctx.createRadialGradient(cam.vw / 2, cam.vh / 2, cam.vh * 0.3, cam.vw / 2, cam.vh / 2, cam.vw * 0.7);
