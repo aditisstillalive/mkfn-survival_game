@@ -10,6 +10,10 @@ export function drawPlayer(ctx, p, held, time) {
   const facing = Math.cos(p.angle) < 0 ? -1 : 1;
   const bob = p.moving ? Math.abs(Math.sin(p.step)) * 2 : 0;
   const behind = Math.sin(p.angle) < -0.3;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.scale(1.2, 1.2);
+  ctx.translate(-p.x, -p.y);
   shadow(ctx, p.x, p.y + 3, 12, 5);
   if (behind) drawHeld(ctx, p, held, swing, time);
   ctx.save();
@@ -46,6 +50,7 @@ export function drawPlayer(ctx, p, held, time) {
     ctx.arc(p.x, p.y - 12, 34, Math.min(a0, a1), Math.max(a0, a1));
     ctx.stroke();
   }
+  ctx.restore();
 }
 
 // Line and bobber while fishing; the bobber dips just before the bite.

@@ -4,6 +4,8 @@
 import { CREATURES } from '../data/creatures.js';
 import { shadow } from './sprites-nature.js';
 
+export const SPRITE_SCALE = 1.2;
+
 const legs = (ctx, xs, y, len, phase, color, w = 3) => {
   ctx.strokeStyle = color;
   ctx.lineWidth = w;
@@ -34,17 +36,17 @@ export function drawCreature(ctx, c, time) {
   ctx.save();
   ctx.translate(c.x, c.y);
   if (!c.type.startsWith('gloam') && c.type !== 'fen_lurker') shadow(ctx, 0, 2, c.r * 1.1, c.r * 0.4);
-  ctx.scale(flip, 1);
+  ctx.scale(flip * SPRITE_SCALE, SPRITE_SCALE);
   ctx.translate(lunge, 0);
   if (c.flash > 0) ctx.filter = 'brightness(2.2) sepia(0.4)';
   DRAW[c.type](ctx, ph, time, c);
   ctx.filter = 'none';
   ctx.restore();
   if (c.hp < c.maxHp) {
-    const w = Math.max(24, c.r * 2.2), k = Math.max(0, c.hp / c.maxHp);
-    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(c.x - w / 2, c.y - c.r * 2.2 - 8, w, 5);
+    const w = Math.max(24, c.r * 2.2), k = Math.max(0, c.hp / c.maxHp), by = c.y - c.r * 2.6 - 10;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(c.x - w / 2, by, w, 5);
     ctx.fillStyle = def.mood === 'hostile' ? '#e0473b' : '#e0b03a';
-    ctx.fillRect(c.x - w / 2, c.y - c.r * 2.2 - 8, w * k, 5);
+    ctx.fillRect(c.x - w / 2, by, w * k, 5);
   }
 }
 
