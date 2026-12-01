@@ -138,13 +138,14 @@
       const pine = A.makeNode('tree', p.x + 6, p.y + 92, 0.2);
       G.nodes.list.push(pine);
       G.nodes.grid.insert(pine);
-      spawn(G, 'briar_wolf', p.x + 190, p.y - 100, Math.PI);
-      spawn(G, 'briar_wolf', p.x + 200, p.y + 130, Math.PI * 0.9);
       for (const [dx, dy] of [[210, -130], [250, -30], [240, 90], [320, 150], [190, 180], [330, -110]]) spawn(G, 'gloamling', p.x + dx, p.y + dy, Math.PI);
       spawn(G, 'gloam_brute', p.x + 320, p.y + 30, Math.PI);
       spawn(G, 'shore_crab', p.x + 250, p.y + 200, Math.PI);
       G.log.push('Dusk. Feed the fire before the dark.', 'A Briar Wolf pack closes in');
       simulate(G, 0.4);
+      // the flanking wolves hold the sand between the camp and the water
+      spawn(G, 'briar_wolf', p.x + 150, p.y - 95, Math.PI);
+      spawn(G, 'briar_wolf', p.x + 150, p.y + 125, Math.PI * 0.9);
       // the lead wolf lunges in a tile clear of the Lamplighter and meets the blade before it can bite
       spawn(G, 'briar_wolf', p.x + 62, p.y + 2, Math.PI).attackCd = 5;
       // two axe blows on the whitebark: the wood it yields is real, popping off the trunk
@@ -194,11 +195,12 @@
       }
       spawn(G, 'gloam_brute', cx + 250, cy + 10, Math.PI);
       spawn(G, 'gloam_brute', cx - 230, cy + 160);
-      spawn(G, 'frost_stalker', cx + 400, cy - 150, Math.PI);
       for (const s of G.structs) if (s.type === 'stone_wall' && s.x > cx + 150) s.hp = s.maxHp * 0.4;
       G.gloamtide = true;
       G.log.push('GLOAMTIDE. The dark runs deep tonight.', 'Stone Wall was destroyed!', 'Fed the campfire with Charcoal (210s)', 'A Gloam Brute hunts the fire');
       simulate(G, 1.2);
+      // a Rime Stalker comes down off the open snow, clear of the brute at the wall
+      spawn(G, 'frost_stalker', cx + 340, cy + 130, Math.PI);
       G.weather.flash = 0.08;
       A.floatText(G.fx, p.x + 20, p.y - 40, 'The wall is cracking!', '#ffb0a0');
       frame(G, cx + 30, cy + 10);
