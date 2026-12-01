@@ -93,20 +93,21 @@
       Object.assign(G.weather, { kind: 'rain', level: 0.5, timer: 999 });
       buildCamp(G, site.tx, site.ty, CAMP_COVER);
       fillPack(G, FULL_KIT, PACK);
-      markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'fish'], { briar_wolf: 4, tusk_boar: 2, gloamling: 9 });
-      Object.assign(p, { x: (site.tx + 14) * TILE, y: (site.ty + 4.6) * TILE, hp: 71, hunger: 58, thirst: 64, warmth: 47, stamina: 62, sel: 0 });
-      // clear the ground behind the wolf clash so the fight reads, and stand a pine beside the Lamplighter
-      A.clearNodesAround(G.nodes, p.x + 90, p.y - 10, 120);
-      const pine = A.makeNode('tree', p.x - 46, p.y - 34, 0.2);
+      markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'fish', 'furnace'], { briar_wolf: 4, tusk_boar: 2, gloamling: 9 });
+      Object.assign(p, { x: (site.tx + 14) * TILE, y: (site.ty + 4.6) * TILE, hp: 71, hunger: 58, thirst: 64, warmth: 47, stamina: 62, sel: 0, invuln: 99 });
+      // clear the ground around the wolf clash so the fight reads; a whitebark stands a couple of paces behind
+      A.clearNodesAround(G.nodes, p.x + 60, p.y, 130);
+      const pine = A.makeNode('tree', p.x + 6, p.y + 92, 0.2);
       G.nodes.list.push(pine);
       G.nodes.grid.insert(pine);
-      spawn(G, 'briar_wolf', p.x + 46, p.y + 4, Math.PI);
-      spawn(G, 'briar_wolf', p.x + 130, p.y - 80, Math.PI);
-      spawn(G, 'briar_wolf', p.x + 110, p.y + 100, Math.PI * 0.9);
+      spawn(G, 'briar_wolf', p.x + 190, p.y - 100, Math.PI);
+      spawn(G, 'briar_wolf', p.x + 200, p.y + 130, Math.PI * 0.9);
       for (const [dx, dy] of [[210, -130], [250, -30], [240, 90], [320, 150], [190, 180], [330, -110]]) spawn(G, 'gloamling', p.x + dx, p.y + dy, Math.PI);
       spawn(G, 'gloam_brute', p.x + 320, p.y + 30, Math.PI);
       G.log.push('Dusk. Feed the fire before the dark.', 'A Briar Wolf pack closes in');
       simulate(G, 0.4);
+      // the lead wolf lunges in a tile clear of the Lamplighter and meets the blade before it can bite
+      spawn(G, 'briar_wolf', p.x + 62, p.y + 2, Math.PI).attackCd = 5;
       // two axe blows on the whitebark: the wood it yields is real, popping off the trunk
       A.gatherNode(G, pine, { chop: 2 });
       A.gatherNode(G, pine, { chop: 1 });
@@ -119,7 +120,8 @@
       p.cooldown = 0;
       A.playerAttack(G);
       simulate(G, 0.06);
-      frame(G, p.x - 30, p.y - 10);
+      p.angle = 0.05;
+      frame(G, p.x - 20, p.y - 10);
       G.cam.zoom *= 1.12;
     },
     craft(G, site, p) {

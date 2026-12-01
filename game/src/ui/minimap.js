@@ -36,7 +36,8 @@ export function drawMinimap(ctx, G, x, y, size, span = 70) {
   ctx.drawImage(islandImage(G), sx, sy, span, span, x, y, size, size);
   for (const s of G.structs) {
     const [mx, my] = at(s);
-    rect(ctx, STRUCTURES[s.type].light ? '#ffb347' : '#d8c8a8', mx - 1.5, my - 1.5, 3, 3);
+    const stone = s.type === 'stone_wall', d = stone ? 4 : 3;
+    rect(ctx, STRUCTURES[s.type].light ? '#ffb347' : stone ? '#8f99a6' : '#d8c8a8', mx - d / 2, my - d / 2, d, d);
   }
   const reveal = G.structs.some((s) => s.type === 'watchtower') ? 1600 : 900;
   for (const c of G.creatures.filter((o) => Math.hypot(o.x - p.x, o.y - p.y) <= reveal)) {

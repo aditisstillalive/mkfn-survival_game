@@ -55,8 +55,8 @@ function drawAtlas(ctx, G, x, y, w, h) {
     ctx.globalAlpha = seen ? 1 : 0.5;
     rect(ctx, b.ground, lx, ly - 6, 12, 12);
     ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(lx, ly - 6, 12, 12);
-    label(ctx, `${b.name}${seen ? ' ✓' : ''}`, lx + 18, ly, 12, seen ? '#2a4a1a' : INK, 'left', seen ? 'bold' : 'normal');
     ctx.globalAlpha = 1;
+    label(ctx, `${b.name}${seen ? ' ✓' : ''}`, lx + 18, ly, 12, seen ? '#2a4a1a' : '#8c7b66', 'left', seen ? 'bold' : 'normal');
   });
 }
 
