@@ -41,6 +41,36 @@
     return { tx: c - 6, ty: c - 4 };
   }
 
+  // A camp site whose own ground (box `ok`, relative to the camp) is dry and mostly `prefer`, with a
+  // second biome filling the `edge` box beside it, so the shot shows where one land gives way to another.
+  // The site nearest the island's middle wins; null when the island has no such edge.
+  function findEdgeSite(G, w, h, prefer, ok, edgeIds, edge, frac) {
+    const n = G.terrain.n, c = n / 2, at = (x, y) => A.biomeAtTile(G.terrain, x, y);
+    let best = null, bestD = Infinity;
+    for (let ty = 4; ty < n - h - 12; ty++) {
+      for (let tx = 4; tx < n - w - 30; tx++) {
+        const d = Math.hypot(tx - c, ty - c);
+        if (d >= bestD) continue;
+        let good = true, liked = 0, cnt = 0, hits = 0, total = 0;
+        for (let y = ok[2]; y < h + ok[3] && good; y++) {
+          for (let x = ok[0]; x < w + ok[1] && good; x++, cnt++) {
+            const b = at(tx + x, ty + y);
+            if (!b.walk || b.water) good = false;
+            else if (prefer.includes(b.id)) liked++;
+          }
+        }
+        if (!good || liked < cnt * 0.8) continue;
+        for (let y = edge[2]; y < edge[3]; y++) for (let x = edge[0]; x < edge[1]; x++, total++) if (edgeIds.includes(at(tx + x, ty + y).id)) hits++;
+        if (hits >= total * frac) { best = { tx, ty }; bestD = d; }
+      }
+    }
+    return best;
+  }
+
+  // The stone fort holds the treeline under Frostpeak: snowfield to the east, woods to the west.
+  // Shot 3 (the day-8 Gloamtide) and shot 4 (the morning after) both stand here.
+  const fortSite = (G, site) => findEdgeSite(G, 13, 9, ['birchwood', 'meadow', 'pinewood', 'stonecrown'], [-2, 4, -2, 2], ['frostpeak'], [16, 22, -3, 12], 0.5) || site;
+
   function buildCamp(G, tx, ty, rows) {
     A.clearNodesAround(G.nodes, (tx + rows[0].length / 2) * TILE, (ty + rows.length / 2) * TILE, Math.max(rows.length, rows[0].length) * TILE * 0.62);
     rows.forEach((row, y) => [...row].forEach((ch, x) => {
@@ -89,6 +119,8 @@
 
   const SCENES = {
     cover(G, site, p) {
+      // the camp stands in the woods a short run from the east shore, so the Gloam come in off the strand
+      site = findEdgeSite(G, 13, 9, ['birchwood', 'meadow', 'pinewood'], [-2, 4, -3, 3], ['strand', 'shallows', 'deep'], [18, 25, -3, 11], 0.7) || site;
       G.clock.t = 0.777; G.clock.day = 6; G.clock.nightsSurvived = 5;
       Object.assign(G.weather, { kind: 'rain', level: 0.5, timer: 999 });
       buildCamp(G, site.tx, site.ty, CAMP_COVER);
@@ -104,6 +136,7 @@
       spawn(G, 'briar_wolf', p.x + 200, p.y + 130, Math.PI * 0.9);
       for (const [dx, dy] of [[210, -130], [250, -30], [240, 90], [320, 150], [190, 180], [330, -110]]) spawn(G, 'gloamling', p.x + dx, p.y + dy, Math.PI);
       spawn(G, 'gloam_brute', p.x + 320, p.y + 30, Math.PI);
+      spawn(G, 'shore_crab', p.x + 250, p.y + 200, Math.PI);
       G.log.push('Dusk. Feed the fire before the dark.', 'A Briar Wolf pack closes in');
       simulate(G, 0.4);
       // the lead wolf lunges in a tile clear of the Lamplighter and meets the blade before it can bite
@@ -141,6 +174,7 @@
       frame(G, p.x - 300, p.y - 40);
     },
     night(G, site, p) {
+      site = fortSite(G, site);
       G.clock.t = 0.93; G.clock.day = 8; G.clock.nightsSurvived = 7;
       Object.assign(G.weather, { kind: 'storm', level: 1, timer: 999, boltIn: 999 });
       buildCamp(G, site.tx, site.ty, CAMP_NIGHT);
@@ -154,6 +188,7 @@
       }
       spawn(G, 'gloam_brute', cx + 250, cy + 10, Math.PI);
       spawn(G, 'gloam_brute', cx - 230, cy + 160);
+      spawn(G, 'frost_stalker', cx + 400, cy - 150, Math.PI);
       for (const s of G.structs) if (s.type === 'stone_wall' && s.x > cx + 150) s.hp = s.maxHp * 0.4;
       G.gloamtide = true;
       G.log.push('GLOAMTIDE. The dark runs deep tonight.', 'Stone Wall was destroyed!', 'Fed the campfire with Charcoal (210s)', 'A Gloam Brute hunts the fire');
@@ -166,6 +201,7 @@
       G.clock.t = 0.52; G.clock.day = 9; G.clock.nightsSurvived = 8;
       Object.assign(G.weather, { kind: 'fog', level: 1, timer: 999 });
       // the morning after the day-8 Gloamtide: the stone fort, its scars, and the later kit
+      site = fortSite(G, site);
       buildCamp(G, site.tx, site.ty, CAMP_NIGHT);
       for (const s of G.structs) if (s.type === 'stone_wall' && s.tx > site.tx + 9) s.hp = s.maxHp * 0.55;
       fillPack(G, [['iron_blade', 1], ['lantern', 1], ['bow', 1], ['fire_arrow', 12], ['stew', 3], ['salve', 2], ['plank', 14], ['iron', 4]],
@@ -173,7 +209,7 @@
       markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'fish', 'furnace', 'shards', 'brute', 'tide'],
         { briar_wolf: 11, tusk_boar: 4, hare: 6, stag: 3, marsh_crow: 7, shore_crab: 3, gloamling: 57, gloam_brute: 3, ash_crawler: 5, fen_lurker: 2, frost_stalker: 1 }, ['mossback']);
       G.stats.tidesSurvived = 2;
-      for (const b of ['strand', 'meadow', 'birchwood', 'pinewood', 'fen', 'stonecrown', 'ashwaste', 'shallows']) G.stats.biomesVisited[b] = true;
+      for (const b of ['strand', 'meadow', 'birchwood', 'pinewood', 'fen', 'stonecrown', 'ashwaste', 'shallows', 'frostpeak']) G.stats.biomesVisited[b] = true;
       Object.assign(p, { x: (site.tx + 15) * TILE, y: (site.ty + 4.5) * TILE, hp: 92, hunger: 80, thirst: 71, warmth: 66, stamina: 100 });
       spawn(G, 'mossback', p.x + 80, p.y + 170, Math.PI);
       spawn(G, 'tusk_boar', p.x + 100, p.y - 120, Math.PI);
