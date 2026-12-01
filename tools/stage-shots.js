@@ -124,6 +124,12 @@
       G.clock.t = 0.777; G.clock.day = 6; G.clock.nightsSurvived = 5;
       Object.assign(G.weather, { kind: 'rain', level: 0.5, timer: 999 });
       buildCamp(G, site.tx, site.ty, CAMP_COVER);
+      // outworks toward the shore: an ember ward on the approach and a torch post at the waterline path
+      for (const [type, x, y] of [['ember_ward', 19, 0], ['torch_post', 18, 8]]) {
+        const s = A.makeStructure(type, site.tx + x, site.ty + y);
+        A.addStructure(G, s);
+        if (FUEL[type]) s.fuel = FUEL[type];
+      }
       fillPack(G, FULL_KIT, PACK);
       markProgress(G, ['gather', 'tools', 'fire', 'night1', 'bench', 'walls', 'hunt', 'fish', 'furnace'], { briar_wolf: 4, tusk_boar: 2, gloamling: 9 });
       Object.assign(p, { x: (site.tx + 14) * TILE, y: (site.ty + 4.6) * TILE, hp: 71, hunger: 58, thirst: 64, warmth: 47, stamina: 62, sel: 0, invuln: 99 });
